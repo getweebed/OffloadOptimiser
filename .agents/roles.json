@@ -1,0 +1,39 @@
+{
+  "_help": "Which files each role may change. Patterns: * matches anything (also across folders). Reading is never restricted. 'everyone' applies to all roles. An agent's own agy-kit/tasks/NNN-x.result.md is always allowed when the brief agy-kit/tasks/NNN-x.md says **Owner:** <role>. 'prefix' is this project's short name (oo): every role except the lead starts with 'oo-' because Herdr tab names are shared across all projects. Role names must match in three places: this file, .agents/agents/<role>.md, and its 'name:' line. 'checkers' lists roles whose PASS can unlock outbox/. 'agent_tools' lists allowed MCP patterns for agents (personal accounts stay blocked for agents).",
+  "prefix": "oo",
+  "everyone": [
+    "agy-kit/STATUS.md",
+    "agy-kit/QUESTIONS.md"
+  ],
+  "roles": {
+    "lead": [
+      "AGENTS.md",
+      ".gitignore",
+      ".agents/*",
+      "agy-kit/*",
+      "inbox/*",
+      "outbox/*",
+      "working/*",
+      ".playwright-mcp/*"
+    ],
+    "oo-researcher": [
+      "working/research/*"
+    ],
+    "oo-builder": [
+      "working/code/*",
+      "working/benchmarks/*",
+      "working/report/*"
+    ],
+    "oo-checker": []
+  },
+  "checkers": [
+    "oo-checker"
+  ],
+  "agent_tools": [
+    "mcp_jina_*",
+    "mcp_reddit_get_*",
+    "mcp_reddit_search_reddit",
+    "mcp_reddit_browse_subreddit",
+    "mcp_youtube-transcript_*"
+  ]
+}

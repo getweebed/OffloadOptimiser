@@ -1,0 +1,13 @@
+# Decisions
+
+Every decision that shapes the project, newest last. **Decided by** is one of:
+`user`, `lead`, `<agent>`, or `<agent> proposed, user approved`. Never record an agent's or the lead's idea as the user's decision.
+
+| Date | Decision | Decided by |
+|---|---|---|
+| 2026-12-22 | Project goal: portfolio showcase tool ("OffloadOptimiser") for running local AI models too big for GPU memory, testing all viable offload methods, and finding the most efficient setup per model & machine. | user |
+| 2026-12-22 | Deliverables: working CLI tool + auto-benchmarking & optimizer engine, plus technical write-up / benchmark report with charts for GitHub README. | user |
+| 2026-12-22 | In-scope backends: `llama.cpp` (layer offload, MoE CPU offload, KV-cache quant, mmap/mlock, flash-attn) and `PyTorch / HuggingFace` (Accelerate CPU/disk offload, bitsandbytes, layer-streaming like AirLLM). | user |
+| 2026-12-22 | Target benchmark hardware: real runs on Linux PC (Ryzen 7 7800X3D, RTX 5070 12 GB, 32 GB RAM), MacBook (8 GB RAM, M2 TBC), and iPhone 15. | user |
+| 2026-12-22 | Team & prefix: prefix `oo-` with 3 roles (`oo-researcher`, `oo-builder`, `oo-checker`); model split: lead Neon (Medium), `oo-researcher` Helium (High), `oo-builder` Neon (High), `oo-checker` Carbon (Medium). | lead proposed, user approved |
+| 2026-12-22 | Plan approved (`agy-kit/PLAN.md`), including `working/` layout (`research/`, `code/`, `benchmarks/`, `report/`), checker standards, and team tools (`search_web`, `jina`, read-only `reddit`, `youtube-transcript`). | lead proposed, user approved |

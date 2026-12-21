@@ -1,0 +1,41 @@
+#!/bin/bash
+# kit-ping <lead|projects-manager|tab-name> <message>: send a short Herdr note to another tab.
+# Agents may only call `agy-kit/bin/kit-ping lead "<message>"` (enforced by check_owner.py).
+# When target is "lead", resolves the project's lead tab from agy-kit/HANDOFF.md.
+# Fails gracefully (exit 0 with note) if Herdr or the target tab is not open, because result files
+# and STATUS.md are always the source of truth.
+source "$(dirname "$0")/kit-lib.sh"
+target="$1"; shift || true
+msg="$*"
+[ -n "$target" ] && [ -n "$msg" ] || die "usage: agy-kit/bin/kit-ping <lead|projects-manager|tab> <message>"
+
+if [ "$target" = "lead" ]; then
+  target=$(python3 - <<'PY'
+import re
+try:
+    txt = open("agy-kit/HANDOFF.md", encoding="utf-8").read()
+    m = re.search(r"\*\*Lead tab:\*\*\s*`([^`]+)`", txt)
+    val = m.group(1).strip() if m else ""
+    if val and not val.startswith("<"):
+        print(val)
+except OSError:
+    pass
+PY
+)
+  if [ -z "$target" ]; then
+    echo "kit-ping: no lead tab recorded in agy-kit/HANDOFF.md yet; skipped ping (STATUS.md and result file still record your update)."
+    exit 0
+  fi
+fi
+
+if ! command -v hc >/dev/null 2>&1; then
+  echo "kit-ping: hc not found; skipped ping."
+  exit 0
+fi
+
+if hc send "$target" "$msg" >/dev/null 2>&1; then
+  echo "kit-ping: sent note to $target."
+else
+  echo "kit-ping: could not reach tab '$target' (it may be closed or busy). STATUS.md and result files hold the truth."
+fi
+exit 0

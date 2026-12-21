@@ -1,0 +1,6 @@
+inbox/*
+!inbox/README.txt
+.DS_Store
+__pycache__/
+*.pyc
+.playwright-mcp/

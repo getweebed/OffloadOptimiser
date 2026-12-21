@@ -1,0 +1,25 @@
+#!/bin/bash
+# kit-hash <file> [...]: cross-platform SHA-256 fingerprint helper (identical on Linux and macOS).
+# Outputs "<64-hex-sha256>  <path>" for checker **Fingerprint:** lines.
+set -u
+if [ "$#" -lt 1 ]; then
+  echo "usage: agy-kit/bin/kit-hash <file> [file...]" >&2
+  exit 1
+fi
+PY="${PY:-python3}"
+command -v "$PY" >/dev/null 2>&1 || PY=python
+"$PY" - "$@" <<'PY'
+import hashlib, sys
+bad = 0
+for p in sys.argv[1:]:
+    try:
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        print(f"{h.hexdigest()}  {p}")
+    except OSError as e:
+        print(f"kit-hash: {p}: {e}", file=sys.stderr)
+        bad = 1
+sys.exit(bad)
+PY

@@ -1,0 +1,55 @@
+#!/bin/bash
+# kit-task <role> <task>: hand an agent its next task (<task> e.g. 004-review).
+# Validates the brief, checks roles.json and Herdr tab state, sends /clear,
+# dispatches "new task: read agy-kit/tasks/<task>.md", and waits for the `start:` line in STATUS.md.
+source "$(dirname "$0")/kit-lib.sh"
+role="$1"; task="${2%.md}"; task="${task##*/}"
+[ -n "$role" ] && [ -n "$task" ] || die "usage: agy-kit/bin/kit-task <role> <task, e.g. 004-review>"
+brief="agy-kit/tasks/$task.md"; [ -f "$brief" ] || die "no brief $brief."
+grep -qE "\*\*Owner:\*\* $role([^a-z0-9-]|$)" "$brief" \
+  || die "$brief must contain '**Owner:** $role' (the safety hook requires it for the result file)."
+for part in "Goal" "Rules" "Done when" "Report to"; do
+  grep -qi "$part" "$brief" || die "$brief is missing a '$part' section. A brief needs Goal, Owner, Rules / limits, Done when, and Report to."
+done
+roles_ok
+grep -oE '(~|/Users|/home)/[^ `)"]+' "$brief" | grep -v "^$PROJECT" | head -3 | while read -r p; do
+  echo "kit: warning: brief mentions $p outside the project. Copy it into inbox/ first (pre-flight check)." >&2
+done
+
+info=$(term_info "$role")
+case "$info" in
+  gone) die "$role isn't running. Start it with: agy-kit/bin/kit-start $role" ;;
+  *" no") die "the terminal named '$role' belongs to ANOTHER project. Don't send it this task." ;;
+  blocked*) die "$role is blocked on a permission prompt. Read it with: hc read $role" ;;
+  working*) die "$role is still working. Wait for it (kit-wait) before sending a new task." ;;
+esac
+
+hc keys "$role" / c l e a r >/dev/null && hc keys "$role" enter >/dev/null || die "couldn't clear $role's chat."
+for _ in $(seq 1 10); do
+  sleep 2
+  case "$(term_info "$role")" in working*) ;; *) break ;; esac
+done
+
+before=$(status_count)
+msg="new task: read agy-kit/tasks/$task.md"
+num="${task%%-*}"
+if [[ "$num" =~ ^[0-9]+$ ]]; then started="start:(.*[^0-9])?$num-"; else started="start:.*$task"; fi
+
+for ring in 1 2 3; do
+  hc send "$role" "$msg" >/dev/null || die "hc refused to send (tab may be blocked). Check with: hc read $role"
+  sent=$SECONDS
+  while true; do
+    sleep 3
+    status_since "$before" | grep -qE "· $role · $started" && { echo "kit: $role picked up $task."; exit 0; }
+    case "$(term_info "$role")" in
+      blocked*) die "$role is blocked on a permission prompt. Read it with: hc read $role" ;;
+      gone) die "$role's terminal closed. Restart with kit-start and tell it its session closed mid-task." ;;
+      working*) [ $((SECONDS - sent)) -ge 600 ] && break ;;
+      *) [ $((SECONDS - sent)) -ge 60 ] && break ;;
+    esac
+  done
+  case "$(term_info "$role")" in working*) break ;; esac
+  [ "$ring" -lt 3 ] && echo "kit: no 'start:' line for $task yet; ringing $role again." >&2
+done
+echo "kit: $role never confirmed $task (no 'start:' line). Check with: hc read $role"
+exit 3
