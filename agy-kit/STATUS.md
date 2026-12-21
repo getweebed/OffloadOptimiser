@@ -10,3 +10,8 @@ One line per update: `date time · agent · what`. Add lines only. Never edit or
 2026-12-22 01:32 · oo-researcher · done: 001-offload-research
 2026-12-22 01:33 · oo-checker · start: 002-review-research
 2026-12-22 01:36 · oo-checker · done: 002-review-research (PASS)
+2026-12-22 01:39 · oo-builder · start: 003-core-cli-optimizer
+2026-12-22 01:50 · oo-builder · done: 003-core-cli-optimizer
+2026-12-22 01:51 · oo-checker · start: 004-review-code
+2026-12-22 02:01 · oo-checker · done: 004-review-code
+2026-12-22 02:02 · oo-builder · start: 003-core-cli-optimizer

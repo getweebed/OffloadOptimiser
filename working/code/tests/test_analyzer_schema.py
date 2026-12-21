@@ -1,0 +1,204 @@
+"""Unit tests for schema v1.0 validation, atomic JSONL logging, mobile import, and Pareto analyzer."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from offload_optimiser.analyzer import (
+    compute_pareto_summary,
+    create_mobile_record,
+    format_pareto_markdown,
+    import_mobile_jsonl,
+)
+from offload_optimiser.schema import (
+    SCHEMA_VERSION,
+    BenchmarkRecord,
+    JsonlLogger,
+    load_jsonl_records,
+    validate_record_dict,
+)
+
+
+def _mock_record(
+    run_id: str,
+    strategy: str,
+    *,
+    tg: float,
+    pp: float,
+    ttft: float,
+    vram: float,
+    rss: float,
+    status: str = "ok",
+) -> BenchmarkRecord:
+    """Create a synthetic mocked BenchmarkRecord for analyzer unit tests."""
+    return BenchmarkRecord.from_dict(
+        {
+            "schema_version": SCHEMA_VERSION,
+            "run_id": run_id,
+            "timestamp_utc": "2026-12-22T12:00:00Z",
+            "device": {
+                "id": "linux-rtx5070",
+                "os": "linux",
+                "cpu": "AMD Ryzen 7 7800X3D",
+                "cpu_cores_physical": 8,
+                "cpu_threads": 16,
+                "gpu": "NVIDIA GeForce RTX 5070",
+                "vram_total_mb": 12227,
+                "ram_total_mb": 32768,
+                "driver_or_os_ver": "620.85",
+                "power_state": "ac",
+            },
+            "backend": {"name": "llama.cpp", "tool": "llama-cli", "version": "mock"},
+            "model": {
+                "repo_id": "Qwen/Qwen3-30B-A3B-GGUF",
+                "filename": "Qwen3-30B-A3B-Q4_K_M.gguf",
+                "architecture": "moe",
+                "quant": "Q4_K_M",
+                "file_size_bytes": 18000000000,
+            },
+            "config": {
+                "strategy": strategy,
+                "ctx_size": 4096,
+                "n_prompt": 512,
+                "n_gen": 128,
+                "params": {},
+                "command": f"llama-cli --mock {strategy}",
+            },
+            "workload": {
+                "prompt_id": "bench-512-v1",
+                "warmup_runs": 1,
+                "repetitions": 3,
+                "timeout_s": 300,
+                "temperature": 0.0,
+            },
+            "metrics": {
+                "status": status,
+                "exit_code": 0 if status == "ok" else 1,
+                "tg_tps_mean": tg if status == "ok" else None,
+                "pp_tps_mean": pp if status == "ok" else None,
+                "ttft_ms_mean": ttft if status == "ok" else None,
+                "peak_vram_mb": vram,
+                "peak_vram_process_mb": vram,
+                "peak_rss_mb": rss,
+            },
+            "notes": "MOCKED TEST RECORD",
+        }
+    )
+
+
+class TestAnalyzerAndSchema(unittest.TestCase):
+    """Schema validation, atomic JSONL, mobile import, and Pareto frontier tests."""
+
+    def test_schema_validation_rejects_invalid_records(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_record_dict({"schema_version": "1.0"})
+
+        bad = _mock_record("r1", "s1", tg=10.0, pp=100.0, ttft=500.0, vram=8000.0, rss=12000.0).to_dict()
+        bad["metrics"]["status"] = "bogus_status"
+        with self.assertRaises(ValueError):
+            validate_record_dict(bad)
+
+        bad_arch = _mock_record("r1", "s1", tg=10.0, pp=100.0, ttft=500.0, vram=8000.0, rss=12000.0).to_dict()
+        bad_arch["model"]["architecture"] = "cnn"
+        with self.assertRaises(ValueError):
+            validate_record_dict(bad_arch)
+
+    def test_atomic_jsonl_append_and_replace(self) -> None:
+        r1 = _mock_record("r1", "s1", tg=28.0, pp=400.0, ttft=1200.0, vram=10400.0, rss=18000.0)
+        r2 = _mock_record("r2", "s2", tg=15.0, pp=250.0, ttft=2000.0, vram=4500.0, rss=19000.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "nested" / "bench.jsonl"
+            logger = JsonlLogger(p)
+            logger.append(r1)
+            logger.append(r2)
+            loaded = load_jsonl_records(p)
+            self.assertEqual([r.run_id for r in loaded], ["r1", "r2"])
+
+            logger.write_all_atomic([r2])
+            loaded2 = load_jsonl_records(p)
+            self.assertEqual([r.run_id for r in loaded2], ["r2"])
+
+    def test_pareto_ranking_and_frontier(self) -> None:
+        # r_fast_decode: best decode, high VRAM
+        r_fast_decode = _mock_record("fast-decode", "ncmoe14", tg=35.0, pp=380.0, ttft=1350.0, vram=10800.0, rss=17000.0)
+        # r_fast_ttft: best TTFT/prefill, medium decode, medium VRAM
+        r_fast_ttft = _mock_record("fast-ttft", "ncmoe18-ub1024", tg=29.0, pp=520.0, ttft=980.0, vram=9500.0, rss=18000.0)
+        # r_low_mem: lowest VRAM while staying >= 5 tok/s
+        r_low_mem = _mock_record("low-mem", "cmoe", tg=12.0, pp=220.0, ttft=2300.0, vram=3800.0, rss=19500.0)
+        # r_too_slow: even lower VRAM but below min_usable_tps=5.0
+        r_too_slow = _mock_record("too-slow", "cpu-only", tg=2.5, pp=60.0, ttft=8500.0, vram=100.0, rss=20000.0)
+        # r_dominated: worse than r_fast_ttft on all 3 axes!
+        r_dominated = _mock_record("dominated", "bad-cfg", tg=20.0, pp=200.0, ttft=2500.0, vram=10200.0, rss=19000.0)
+        # r_oom: failed run, must be excluded from winners
+        r_oom = _mock_record("oom", "ncmoe0", tg=0.0, pp=0.0, ttft=0.0, vram=12227.0, rss=10000.0, status="oom_vram")
+
+        summary = compute_pareto_summary(
+            [r_fast_decode, r_fast_ttft, r_low_mem, r_too_slow, r_dominated, r_oom],
+            min_usable_tps=5.0,
+        )
+        self.assertEqual(summary.total_runs, 6)
+        self.assertEqual(summary.ok_runs, 5)
+        self.assertEqual(summary.failed_runs, 1)
+        self.assertEqual(summary.fastest_decode.run_id, "fast-decode")  # type: ignore[union-attr]
+        self.assertEqual(summary.fastest_prefill_or_ttft.run_id, "fast-ttft")  # type: ignore[union-attr]
+        self.assertEqual(summary.lowest_memory.run_id, "low-mem")  # type: ignore[union-attr]
+
+        frontier_ids = {r.run_id for r in summary.pareto_frontier}
+        self.assertIn("fast-decode", frontier_ids)
+        self.assertIn("fast-ttft", frontier_ids)
+        self.assertIn("low-mem", frontier_ids)
+        self.assertNotIn("dominated", frontier_ids)
+        self.assertNotIn("oom", frontier_ids)
+
+        md = format_pareto_markdown(summary, records=[r_fast_decode, r_oom])
+        self.assertIn("Fastest Decode", md)
+        self.assertIn("fast-decode", md)
+
+    def test_manual_mobile_record_and_import(self) -> None:
+        rec = create_mobile_record(
+            device_id="iphone-15",
+            tool="pocketpal-ai",
+            tool_version="1.13.1",
+            repo_id="Qwen/Qwen3-1.7B-GGUF",
+            filename="Qwen3-1.7B-Q4_K_M.gguf",
+            tg_tps=18.4,
+            pp_tps=145.0,
+            ttft_ms=3500.0,
+            peak_rss_mb=2150.0,
+            notes="Mocked mobile schema test",
+        )
+        self.assertEqual(rec.device["os"], "ios")
+        self.assertEqual(rec.backend["tool"], "pocketpal-ai")
+        self.assertIn("Manual mobile benchmark capture", rec.notes)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "mobile_input.json"
+            out = Path(tmp) / "combined.jsonl"
+            src.write_text(
+                json.dumps(
+                    [
+                        {
+                            "device_id": "iphone-15",
+                            "tool": "pocketpal-ai",
+                            "repo_id": "Qwen/Qwen3-4B-GGUF",
+                            "filename": "Qwen3-4B-Q4_K_M.gguf",
+                            "status": "jetsam_kill",
+                            "peak_rss_mb": 4180.0,
+                            "notes": "Mocked Jetsam OOM test",
+                        }
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            imported = import_mobile_jsonl(src, out)
+            self.assertEqual(len(imported), 1)
+            self.assertEqual(imported[0].metrics["status"], "jetsam_kill")
+            loaded = load_jsonl_records(out)
+            self.assertEqual(len(loaded), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

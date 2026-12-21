@@ -1,0 +1,297 @@
+"""Unit tests for `llama.cpp` flag prober (master vs legacy), command builders, and parsers."""
+
+from __future__ import annotations
+
+import unittest
+
+from offload_optimiser.backends.base import SubprocessRunResult, classify_failure
+from offload_optimiser.backends.llamacpp import (
+    LLAMA_MOE_EXPS_REGEX,
+    LlamaCppBackend,
+    build_llama_bench_command,
+    build_llama_cli_command,
+    parse_llama_bench_jsonl,
+    parse_llama_cli_perf,
+    parse_llamacpp_help,
+)
+from offload_optimiser.monitor import MonitorSnapshot
+from offload_optimiser.schema import GPUInfo, HardwareProfile, ModelSpec, TrialConfig, WorkloadSpec
+
+MASTER_HELP = """\
+-t, --threads N
+-c, --ctx-size N
+-b, --batch-size N
+-ub, --ubatch-size N
+-fa, --flash-attn [on|off|auto]
+--perf, --no-perf
+-kvo, --kv-offload, -nkvo, --no-kv-offload
+-ctk, --cache-type-k TYPE
+-ctv, --cache-type-v TYPE
+-lm, --load-mode MODE
+-lzm, --lazy-mode MODE
+-ot, --override-tensor <pattern>=<buft>,...
+-cmoe, --cpu-moe
+-ncmoe, --n-cpu-moe N
+--moe-cache-mib N
+--moe-cache-cpu-share F
+--moe-cache-fit
+-ncffn, --n-cpu-ffn N
+-ngl, --gpu-layers, --n-gpu-layers N
+-fit, --fit [on|off]
+-fitt, --fit-target MiB
+-fitc, --fit-ctx N
+-rea, --reasoning [on|off|auto]
+-st, --single-turn
+--ignore-eos
+--simple-io
+--no-display-prompt
+--warmup, --no-warmup
+"""
+
+LEGACY_HELP = """\
+-t, --threads N
+-c, --ctx-size N
+-b, --batch-size N
+-ub, --ubatch-size N
+-fa, --flash-attn                       enable Flash Attention (default: disabled)
+--no-mmap                               do not memory-map model
+--mlock                                 force system to keep model in RAM
+-ctk, --cache-type-k TYPE
+-ctv, --cache-type-v TYPE
+-nkvo, --no-kv-offload
+-ot, --override-tensor <pattern>=<buft>,...
+-ngl, --gpu-layers N
+-no-cnv, --no-conversation
+--ignore-eos
+--simple-io
+--no-display-prompt
+"""
+
+CLASSIC_PERF_OUTPUT = """\
+llama_perf_context_print:        load time =    3450.25 ms
+llama_perf_context_print: prompt eval time =    1180.50 ms /   512 tokens (    2.31 ms per token,   433.71 tokens per second)
+llama_perf_context_print:        eval time =    4250.00 ms /   128 runs   (   33.20 ms per token,    30.12 tokens per second)
+"""
+
+MODERN_SUMMARY_OUTPUT = """\
+[ Prompt: 512.4 t/s | Generation: 41.8 t/s ]
+"""
+
+
+def _mock_hw() -> HardwareProfile:
+    return HardwareProfile(
+        device_id="linux-rtx5070",
+        os_name="linux",
+        os_version="Linux",
+        arch="x86_64",
+        cpu_model="Ryzen 7 7800X3D",
+        cpu_cores_physical=8,
+        cpu_threads=16,
+        ram_total_mb=32768,
+        ram_available_mb=24000,
+        gpus=[GPUInfo("RTX 5070", "nvidia", 12227, 10500, 1727, "620.85")],
+    )
+
+
+class TestLlamaCppAdapter(unittest.TestCase):
+    """Mocked tests for llama.cpp capability probing, command building, and parsing."""
+
+    def test_probe_master_vs_legacy_help(self) -> None:
+        m_caps = parse_llamacpp_help(MASTER_HELP, binary="/usr/bin/llama-cli", version="master-test")
+        self.assertTrue(m_caps.supports_load_mode)
+        self.assertFalse(m_caps.supports_no_mmap)
+        self.assertFalse(m_caps.supports_mlock)
+        self.assertTrue(m_caps.supports_flash_attn_value)
+        self.assertFalse(m_caps.supports_flash_attn_bool)
+        self.assertTrue(m_caps.supports_fit)
+        self.assertTrue(m_caps.supports_cpu_moe)
+        self.assertTrue(m_caps.supports_n_cpu_moe)
+        self.assertTrue(m_caps.supports_moe_cache_mib)
+        self.assertTrue(m_caps.supports_moe_cache_fit)
+        self.assertTrue(m_caps.supports_n_cpu_ffn)
+        self.assertTrue(m_caps.supports_reasoning)
+        self.assertTrue(m_caps.supports_single_turn)
+
+        l_caps = parse_llamacpp_help(LEGACY_HELP, binary="/usr/bin/llama-cli", version="legacy-test")
+        self.assertFalse(l_caps.supports_load_mode)
+        self.assertTrue(l_caps.supports_no_mmap)
+        self.assertTrue(l_caps.supports_mlock)
+        self.assertFalse(l_caps.supports_flash_attn_value)
+        self.assertTrue(l_caps.supports_flash_attn_bool)
+        self.assertFalse(l_caps.supports_fit)
+        self.assertFalse(l_caps.supports_cpu_moe)
+        self.assertTrue(l_caps.supports_override_tensor)
+        self.assertTrue(l_caps.supports_no_conversation)
+
+    def test_command_builder_master_moe_and_qwen3_reasoning_off(self) -> None:
+        caps = parse_llamacpp_help(MASTER_HELP)
+        model = ModelSpec(
+            path_or_repo="/models/Qwen3-30B-A3B-Q4_K_M.gguf",
+            architecture="moe",
+            model_family="qwen3",
+            n_layers=48,
+            n_experts=128,
+        )
+        cfg = TrialConfig(
+            backend="llama.cpp",
+            strategy="moe_partial_cpu",
+            params={
+                "n_gpu_layers": "all",
+                "n_cpu_moe": 18,
+                "moe_cache_mib": 2048,
+                "cache_type_k": "q8_0",
+                "cache_type_v": "q8_0",
+                "flash_attn": "on",
+                "load_mode": "mmap",
+                "threads": 8,
+                "ubatch_size": 256,
+                "fit": "off",
+            },
+            ctx_size=4096,
+            n_prompt=512,
+            n_gen=128,
+        )
+        cmd = build_llama_cli_command(caps, model, cfg, WorkloadSpec())
+        self.assertIn("-fit", cmd)
+        self.assertEqual(cmd[cmd.index("-fit") + 1], "off")
+        self.assertIn("-ncmoe", cmd)
+        self.assertEqual(cmd[cmd.index("-ncmoe") + 1], "18")
+        self.assertIn("--moe-cache-mib", cmd)
+        self.assertEqual(cmd[cmd.index("--moe-cache-mib") + 1], "2048")
+        self.assertIn("-fa", cmd)
+        self.assertEqual(cmd[cmd.index("-fa") + 1], "on")
+        self.assertIn("-lm", cmd)
+        self.assertEqual(cmd[cmd.index("-lm") + 1], "mmap")
+        # Finding 4: Qwen3 passes --reasoning off automatically
+        self.assertIn("--reasoning", cmd)
+        self.assertEqual(cmd[cmd.index("--reasoning") + 1], "off")
+        self.assertIn("-st", cmd)
+
+    def test_command_builder_legacy_fallback_exact_moe_regex(self) -> None:
+        caps = parse_llamacpp_help(LEGACY_HELP)
+        model = ModelSpec(
+            path_or_repo="/models/Qwen3-30B-A3B-Q4_K_M.gguf",
+            architecture="moe",
+            model_family="qwen3",
+            n_layers=48,
+        )
+        cfg = TrialConfig(
+            backend="llama.cpp",
+            strategy="moe_all_cpu",
+            params={
+                "n_gpu_layers": "all",
+                "cpu_moe": True,
+                "flash_attn": "on",
+                "load_mode": "none",
+                "fit": "off",
+            },
+        )
+        cmd = build_llama_cli_command(caps, model, cfg, WorkloadSpec())
+        # Legacy build falls back to exact regex `\.ffn_.*exps=CPU` (Finding 1)
+        self.assertIn("-ot", cmd)
+        self.assertEqual(cmd[cmd.index("-ot") + 1], LLAMA_MOE_EXPS_REGEX)
+        self.assertNotEqual(cmd[cmd.index("-ot") + 1], "exps=CPU")
+        # Legacy load mode uses --no-mmap instead of -lm
+        self.assertIn("--no-mmap", cmd)
+        self.assertNotIn("-lm", cmd)
+        # Legacy bare boolean -fa
+        fa_idx = cmd.index("-fa")
+        self.assertNotEqual(cmd[fa_idx + 1], "on")
+        self.assertIn("-no-cnv", cmd)
+
+    def test_llama_bench_command_separators(self) -> None:
+        model = ModelSpec(path_or_repo="/models/m.gguf", architecture="moe")
+        cfg = TrialConfig(
+            backend="llama.cpp",
+            strategy="moe_all_cpu",
+            params={
+                "n_gpu_layers": "all",
+                "override_tensor": [LLAMA_MOE_EXPS_REGEX, "blk\\.0\\.ffn=CPU"],
+                "device": "CUDA0,CUDA1",
+            },
+        )
+        cmd = build_llama_bench_command("llama-bench", model, cfg, WorkloadSpec(repetitions=3))
+        self.assertEqual(cmd[cmd.index("-ngl") + 1], "-1")
+        # llama-bench uses `;` for -ot and `/` for -dev
+        self.assertEqual(
+            cmd[cmd.index("-ot") + 1],
+            f"{LLAMA_MOE_EXPS_REGEX};blk\\.0\\.ffn=CPU",
+        )
+        self.assertEqual(cmd[cmd.index("-dev") + 1], "CUDA0/CUDA1")
+
+    def test_parse_perf_and_llama_bench_jsonl(self) -> None:
+        p1 = parse_llama_cli_perf(CLASSIC_PERF_OUTPUT)
+        self.assertAlmostEqual(p1.load_time_s or 0.0, 3.4502, places=3)
+        self.assertAlmostEqual(p1.pp_tps or 0.0, 433.71, places=2)
+        self.assertAlmostEqual(p1.tg_tps or 0.0, 30.12, places=2)
+        self.assertAlmostEqual(p1.ttft_ms or 0.0, 1180.50 + 4250.0 / 128.0, places=1)
+
+        p2 = parse_llama_cli_perf(MODERN_SUMMARY_OUTPUT)
+        self.assertAlmostEqual(p2.pp_tps or 0.0, 512.4, places=1)
+        self.assertAlmostEqual(p2.tg_tps or 0.0, 41.8, places=1)
+
+        bench_jsonl = (
+            '{"n_prompt": 512, "n_gen": 0, "avg_ts": 410.5, "stddev_ts": 5.2, "samples_ts": [405.0, 416.0]}\n'
+            '{"n_prompt": 0, "n_gen": 128, "avg_ts": 29.4, "stddev_ts": 0.4, "samples_ts": [29.0, 29.8]}\n'
+        )
+        parsed_b = parse_llama_bench_jsonl(bench_jsonl)
+        self.assertEqual(parsed_b["pp_tps_mean"], 410.5)
+        self.assertEqual(parsed_b["tg_tps_mean"], 29.4)
+        self.assertEqual(len(parsed_b["tg_tps_samples"]), 2)
+
+    def test_mocked_backend_run_trial_success_and_oom(self) -> None:
+        caps = parse_llamacpp_help(MASTER_HELP)
+        model = ModelSpec(path_or_repo="/models/qwen.gguf", n_layers=32, model_family="qwen3")
+        cfg = TrialConfig(backend="llama.cpp", strategy="dense_partial_ngl", params={"n_gpu_layers": 20})
+        wl = WorkloadSpec(warmup_runs=1, repetitions=2)
+
+        # Mocked successful runner
+        def ok_runner(cmd: list[str], **_kwargs: object) -> SubprocessRunResult:
+            return SubprocessRunResult(
+                exit_code=0,
+                stdout="",
+                stderr=CLASSIC_PERF_OUTPUT,
+                timed_out=False,
+                elapsed_s=5.0,
+                monitor=MonitorSnapshot(
+                    peak_vram_mb=9800.0,
+                    peak_vram_process_mb=9200.0,
+                    peak_rss_mb=14200.0,
+                    swap_used_delta_mb=0.0,
+                    disk_read_mb=4096.0,
+                    samples=10,
+                ),
+            )
+
+        backend = LlamaCppBackend(capabilities=caps, runner=ok_runner)
+        outcome = backend.run_trial(model, cfg, wl, _mock_hw())
+        self.assertEqual(outcome.metrics.status, "ok")
+        self.assertEqual(len(outcome.metrics.tg_tps_samples), 2)
+        self.assertEqual(outcome.metrics.peak_vram_mb, 9800.0)
+        self.assertEqual(outcome.metrics.peak_rss_mb, 14200.0)
+
+        # Mocked CUDA OOM runner
+        def oom_runner(cmd: list[str], **_kwargs: object) -> SubprocessRunResult:
+            return SubprocessRunResult(
+                exit_code=1,
+                stdout="",
+                stderr="ggml_cuda_op_mul_mat: CUDA error: out of memory",
+                timed_out=False,
+                elapsed_s=1.2,
+                monitor=MonitorSnapshot(peak_vram_mb=12100.0),
+            )
+
+        backend_oom = LlamaCppBackend(capabilities=caps, runner=oom_runner)
+        oom_out = backend_oom.run_trial(model, cfg, wl, _mock_hw())
+        self.assertEqual(oom_out.metrics.status, "oom_vram")
+
+    def test_classify_failure_modes(self) -> None:
+        self.assertEqual(classify_failure(1, "", "CUDA out of memory")[0], "oom_vram")
+        self.assertEqual(classify_failure(1, "", "std::bad_alloc")[0], "oom_ram")
+        self.assertEqual(classify_failure(137, "", "")[0], "oom_ram")
+        self.assertEqual(classify_failure(1, "", "error: invalid argument: --foo")[0], "unsupported_flag")
+        self.assertEqual(classify_failure(None, "", "", timed_out=True)[0], "timeout")
+
+
+if __name__ == "__main__":
+    unittest.main()

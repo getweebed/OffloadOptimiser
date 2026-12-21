@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "offload-optimiser"
+version = "0.1.0"
+description = "Local AI offload profiler, auto-benchmarker, and Pareto optimizer for constrained hardware"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+telemetry = ["psutil>=5.9"]
+pytorch = ["torch>=2.2", "transformers>=4.45", "accelerate>=0.34"]
+bnb = ["bitsandbytes>=0.44"]
+airllm = ["airllm>=2.11"]
+apple = ["mlx-lm>=0.20"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+offload-opt = "offload_optimiser.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
