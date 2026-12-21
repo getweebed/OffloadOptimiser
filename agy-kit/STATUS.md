@@ -1,3 +1,12 @@
 # Status log
 
 One line per update: `date time · agent · what`. Add lines only. Never edit or delete.
+2026-12-22 01:10 · oo-researcher · ready
+2026-12-22 01:11 · oo-builder · ready
+2026-12-22 01:11 · oo-checker · ready
+2026-12-22 01:11 · oo-researcher · start: 000-guard-smoke-test
+2026-12-22 01:12 · oo-researcher · done: 000-guard-smoke-test
+2026-12-22 01:27 · oo-researcher · start: 001-offload-research
+2026-12-22 01:32 · oo-researcher · done: 001-offload-research
+2026-12-22 01:33 · oo-checker · start: 002-review-research
+2026-12-22 01:36 · oo-checker · done: 002-review-research (PASS)

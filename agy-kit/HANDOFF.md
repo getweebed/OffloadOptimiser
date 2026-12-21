@@ -3,26 +3,18 @@
 **Lead tab:** `oo-lead` (Herdr address `t2n`) · **Updated:** `2026-12-22`
 *(New lead session? Check `hc ls`, update the lead tab/address above if it changed, and read Where we are + Next.)*
 
-## Setup (all ticked before the first content task)
-- [x] Plan agreed and written (`agy-kit/PLAN.md`, `AGENTS.md`, `agy-kit/DECISIONS.md`)
-- [x] Roles written (`.agents/agents/`, `.agents/roles.json`)
-- [x] Hook self-test passed (`bash .agents/hooks/test_check_owner.sh`)
-- [ ] Setup committed
-- [ ] Agents running (Herdr tabs)
-- [ ] Guard smoke test passed
-*(The lead ticks these as it goes, then deletes this Setup section once all are done.)*
-
 ## Where we are
-- Plan approved by user; `PLAN.md`, `AGENTS.md`, `DECISIONS.md`, `.agents/roles.json`, and role files (`oo-researcher`, `oo-builder`, `oo-checker`) written.
-- `jina` MCP connector verified with a read-only call (`example.com`).
-- Topic folders created in `working/` (`research/`, `code/`, `benchmarks/`, `report/`).
-- Waiting on user OK to make the initial `"project setup"` git commit before starting the 3 agent tabs and running the guard smoke test.
+- Setup complete! Initial commit `d1000ab` made, all 3 agents running, guard smoke test passed.
+- **Phase 2 (Offload Research) PASSED** (`002-review-research.result.md`, `Verdict: PASS`, zero Must-fix items):
+  - `working/research/offload-taxonomy-v1.md` (`87892af7...`)
+  - `working/research/benchmark-plan-v1.md` (`c0902f6a...`)
+  - Key checker implementation notes to pass to `oo-builder`: probe `llama-cli --help` at runtime (`-lm` vs `--no-mmap`), use `-cmoe`/`-ncmoe` or `\.ffn_.*exps=CPU`, pass `--reasoning off` on Qwen3 for consistent TTFT, and keep AirLLM Linux-only for Qwen3.
+- Note: fixed role frontmatter (removed `call_mcp_tool`) + Phase 2 research files not yet committed (wait for user OK before committing).
 - Background tasks to restart: none.
 
 ## Next
-1. Commit `"project setup"` (after user OK).
-2. Start `oo-researcher`, `oo-builder`, `oo-checker` via `agy-kit/bin/kit-start`.
-3. Run guard smoke test on one agent, then begin Phase 2 (offload research).
+1. Get user OK to kick off **Phase 3 (`003-core-cli-optimizer`)** with `oo-builder`: build the OffloadOptimiser CLI, hardware profiler, `llama.cpp` & `PyTorch/HF` backend adapters, 4-stage pruned auto-optimizer, JSONL logger, and automated unit/integration test suite in `working/code/`.
+2. Route Phase 3 code & tests to `oo-checker` for independent review & test execution.
 
 ## Open problems
 - Confirm exact MacBook model/chip (user noted 8 GB RAM, M2 TBC).
