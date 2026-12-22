@@ -21,3 +21,8 @@ One line per update: `date time · agent · what`. Add lines only. Never edit or
 2026-12-23 01:32 · oo-checker · ready
 2026-12-23 01:32 · oo-checker · start: 005-review-code-r2
 2026-12-23 01:33 · oo-checker · done: 005-review-code-r2 (PASS)
+2026-12-23 01:50 · oo-builder · start: 006-phase4-linux-benchmarks
+2026-12-23 03:21 · oo-builder · done: 006-phase4-linux-benchmarks
+2026-12-23 03:23 · oo-checker · ready
+2026-12-23 03:23 · oo-checker · start: review task 007 (Linux benchmarks)
+2026-12-23 03:27 · oo-checker · done: review task 007 (PASS - Linux PC benchmarks & live code fixes)

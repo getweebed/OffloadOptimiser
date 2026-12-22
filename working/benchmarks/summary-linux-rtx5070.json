@@ -1,0 +1,1615 @@
+{
+  "partitioned_by_device_and_model": true,
+  "group_count": 5,
+  "total_runs": 137,
+  "ok_runs": 116,
+  "failed_runs": 21,
+  "status_counts": {
+    "ok": 116,
+    "oom_vram": 18,
+    "error": 3
+  },
+  "groups": [
+    {
+      "device_id": "linux-rtx5070",
+      "model_filename": "Qwen3-8B-Q4_K_M.gguf",
+      "summary": {
+        "total_runs": 24,
+        "ok_runs": 24,
+        "failed_runs": 0,
+        "status_counts": {
+          "ok": 24
+        },
+        "fastest_decode": {
+          "schema_version": "1.0",
+          "run_id": "20261222t180106471037z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r1-ub128",
+          "timestamp_utc": "2026-12-22T18:01:06Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-8B-GGUF",
+            "filename": "Qwen3-8B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 5027783488,
+            "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+          },
+          "config": {
+            "strategy": "llamacpp_auto_fit",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mlock",
+              "batch_size": 2048,
+              "ubatch_size": 128,
+              "threads": 8,
+              "fit": "on",
+              "reasoning": "off"
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-8B-Q4_K_M.gguf -fit on -ctk f16 -ctv f16 -fa on -lm mlock -c 4096 -b 2048 -ub 128 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 0.463,
+            "pp_tps_mean": 3869.717,
+            "pp_tps_stddev": 15.086,
+            "pp_tps_samples": [
+              3866.71,
+              3886.08,
+              3856.36
+            ],
+            "tg_tps_mean": 106.49,
+            "tg_tps_stddev": 0.267,
+            "tg_tps_samples": [
+              106.58,
+              106.19,
+              106.7
+            ],
+            "ttft_ms_mean": 149.453,
+            "ttft_ms_samples": [
+              149.55,
+              148.89,
+              149.92
+            ],
+            "peak_vram_mb": 6498.0,
+            "peak_vram_process_mb": 5306.0,
+            "peak_rss_mb": 922.94,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "fastest_prefill_or_ttft": {
+          "schema_version": "1.0",
+          "run_id": "20261222t180129898492z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r2-verify-base",
+          "timestamp_utc": "2026-12-22T18:01:29Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-8B-GGUF",
+            "filename": "Qwen3-8B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 5027783488,
+            "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+          },
+          "config": {
+            "strategy": "dense_full_gpu",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": "all"
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-8B-Q4_K_M.gguf -fit off -ngl all -ctk f16 -ctv f16 -fa on -lm mmap -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 0.438,
+            "pp_tps_mean": 4264.42,
+            "pp_tps_stddev": 21.636,
+            "pp_tps_samples": [
+              4243.09,
+              4286.35,
+              4263.82
+            ],
+            "tg_tps_mean": 106.227,
+            "tg_tps_stddev": 0.05,
+            "tg_tps_samples": [
+              106.18,
+              106.28,
+              106.22
+            ],
+            "ttft_ms_mean": 136.517,
+            "ttft_ms_samples": [
+              137.16,
+              135.86,
+              136.53
+            ],
+            "peak_vram_mb": 6752.0,
+            "peak_vram_process_mb": 5560.0,
+            "peak_rss_mb": 5256.23,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "lowest_memory": {
+          "schema_version": "1.0",
+          "run_id": "20261222t180309447987z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-lowmem-verify",
+          "timestamp_utc": "2026-12-22T18:03:09Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-8B-GGUF",
+            "filename": "Qwen3-8B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 5027783488,
+            "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+          },
+          "config": {
+            "strategy": "cpu_only",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": 0
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-8B-Q4_K_M.gguf -fit off -ngl 0 -ctk f16 -ctv f16 -fa on -lm mmap -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 0.311,
+            "pp_tps_mean": 841.933,
+            "pp_tps_stddev": 37.176,
+            "pp_tps_samples": [
+              802.95,
+              845.86,
+              876.99
+            ],
+            "tg_tps_mean": 11.48,
+            "tg_tps_stddev": 0.101,
+            "tg_tps_samples": [
+              11.39,
+              11.46,
+              11.59
+            ],
+            "ttft_ms_mean": 731.7,
+            "ttft_ms_samples": [
+              762.77,
+              728.06,
+              704.27
+            ],
+            "peak_vram_mb": 2309.0,
+            "peak_vram_process_mb": 1008.0,
+            "peak_rss_mb": 5931.87,
+            "swap_used_delta_mb": 17.08,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_verify"
+        },
+        "pareto_frontier_run_ids": [
+          "20261222t180106471037z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r1-ub128",
+          "20261222t180114432992z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r1-ub256",
+          "20261222t180042727438z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r1-lm-mlock",
+          "20261222t180050665382z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r1-t4",
+          "20261222t180129898492z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r2-verify-base",
+          "20261222t180137227435z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r2-kv-q8_0",
+          "20261222t180018572135z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r1-kv-q4_0",
+          "20261222t180144630870z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-r2-kv-q4_0",
+          "20261222t180309447987z-linux-rtx5070-qwen3-8b-q4_k_m-llama-cpp-lowmem-verify"
+        ]
+      }
+    },
+    {
+      "device_id": "linux-rtx5070",
+      "model_filename": "Qwen3-8B-HF",
+      "summary": {
+        "total_runs": 12,
+        "ok_runs": 11,
+        "failed_runs": 1,
+        "status_counts": {
+          "ok": 11,
+          "oom_vram": 1
+        },
+        "fastest_decode": {
+          "schema_version": "1.0",
+          "run_id": "20261222t182411511288z-linux-rtx5070-qwen3-8b-hf-pytorch_hf-r1-verify",
+          "timestamp_utc": "2026-12-22T18:24:11Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "pytorch_hf",
+            "tool": "transformers+accelerate",
+            "version": "5.27.1",
+            "extra_libs": {
+              "torch": "2.11.0+cu128",
+              "transformers": "5.27.1",
+              "accelerate": "1.16.0",
+              "bitsandbytes": "0.51.0",
+              "airllm": "4.0.1"
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-8B",
+            "filename": "Qwen3-8B-HF",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "BFLOAT16",
+            "file_size_bytes": 16381516776,
+            "sha256": null
+          },
+          "config": {
+            "strategy": "bnb_4bit",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "mode": "bnb_4bit",
+              "bnb_4bit_quant_type": "nf4",
+              "bnb_4bit_use_double_quant": true,
+              "bnb_4bit_compute_dtype": "bfloat16"
+            },
+            "command": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/bin/python -m offload_optimiser.backends.pytorch_worker --payload-json '{\"airllm_compression\":\"4bit\",\"airllm_delete_original\":false,\"airllm_prefetching\":true,\"airllm_shards_dir\":null,\"bnb_4bit_compute_dtype\":\"bfloat16\",\"bnb_4bit_quant_type\":\"nf4\",\"bnb_4bit_use_double_quant\":true,\"ctx_size\":4096,\"device_map\":\"auto\",\"disable_thinking\":true,\"dtype\":\"bfloat16\",\"kv_cache\":{\"mode\":\"default\"},\"llm_int8_enable_fp32_cpu_offload\":false,\"max_memory\":null,\"mode\":\"bnb_4bit\",\"model_family\":\"qwen3\",\"model_path_or_repo\":\"working/benchmarks/models/Qwen3-8B-HF\",\"n_gen\":128,\"n_prompt\":512,\"offload_buffers\":true,\"offload_folder\":null,\"offload_state_dict\":true,\"prompt_text\":\"Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading.\",\"repetitions\":3,\"seed\":42,\"temperature\":0.0,\"warmup_runs\":1}'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 5.757,
+            "pp_tps_mean": 3130.524,
+            "pp_tps_stddev": 81.829,
+            "pp_tps_samples": [
+              3169.877,
+              3185.242,
+              3036.453
+            ],
+            "tg_tps_mean": 41.51,
+            "tg_tps_stddev": 0.16,
+            "tg_tps_samples": [
+              41.666,
+              41.346,
+              41.519
+            ],
+            "ttft_ms_mean": 163.627,
+            "ttft_ms_samples": [
+              161.52,
+              160.74,
+              168.62
+            ],
+            "peak_vram_mb": 7735.0,
+            "peak_vram_process_mb": 6298.0,
+            "peak_rss_mb": 16790.76,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 189.93
+          },
+          "notes": "stage=stage3_refine; raw prompt completion (chat template & thinking bypassed)"
+        },
+        "fastest_prefill_or_ttft": {
+          "schema_version": "1.0",
+          "run_id": "20261222t182411511288z-linux-rtx5070-qwen3-8b-hf-pytorch_hf-r1-verify",
+          "timestamp_utc": "2026-12-22T18:24:11Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "pytorch_hf",
+            "tool": "transformers+accelerate",
+            "version": "5.27.1",
+            "extra_libs": {
+              "torch": "2.11.0+cu128",
+              "transformers": "5.27.1",
+              "accelerate": "1.16.0",
+              "bitsandbytes": "0.51.0",
+              "airllm": "4.0.1"
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-8B",
+            "filename": "Qwen3-8B-HF",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "BFLOAT16",
+            "file_size_bytes": 16381516776,
+            "sha256": null
+          },
+          "config": {
+            "strategy": "bnb_4bit",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "mode": "bnb_4bit",
+              "bnb_4bit_quant_type": "nf4",
+              "bnb_4bit_use_double_quant": true,
+              "bnb_4bit_compute_dtype": "bfloat16"
+            },
+            "command": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/bin/python -m offload_optimiser.backends.pytorch_worker --payload-json '{\"airllm_compression\":\"4bit\",\"airllm_delete_original\":false,\"airllm_prefetching\":true,\"airllm_shards_dir\":null,\"bnb_4bit_compute_dtype\":\"bfloat16\",\"bnb_4bit_quant_type\":\"nf4\",\"bnb_4bit_use_double_quant\":true,\"ctx_size\":4096,\"device_map\":\"auto\",\"disable_thinking\":true,\"dtype\":\"bfloat16\",\"kv_cache\":{\"mode\":\"default\"},\"llm_int8_enable_fp32_cpu_offload\":false,\"max_memory\":null,\"mode\":\"bnb_4bit\",\"model_family\":\"qwen3\",\"model_path_or_repo\":\"working/benchmarks/models/Qwen3-8B-HF\",\"n_gen\":128,\"n_prompt\":512,\"offload_buffers\":true,\"offload_folder\":null,\"offload_state_dict\":true,\"prompt_text\":\"Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading.\",\"repetitions\":3,\"seed\":42,\"temperature\":0.0,\"warmup_runs\":1}'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 5.757,
+            "pp_tps_mean": 3130.524,
+            "pp_tps_stddev": 81.829,
+            "pp_tps_samples": [
+              3169.877,
+              3185.242,
+              3036.453
+            ],
+            "tg_tps_mean": 41.51,
+            "tg_tps_stddev": 0.16,
+            "tg_tps_samples": [
+              41.666,
+              41.346,
+              41.519
+            ],
+            "ttft_ms_mean": 163.627,
+            "ttft_ms_samples": [
+              161.52,
+              160.74,
+              168.62
+            ],
+            "peak_vram_mb": 7735.0,
+            "peak_vram_process_mb": 6298.0,
+            "peak_rss_mb": 16790.76,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 189.93
+          },
+          "notes": "stage=stage3_refine; raw prompt completion (chat template & thinking bypassed)"
+        },
+        "lowest_memory": {
+          "schema_version": "1.0",
+          "run_id": "20261222t182450039432z-linux-rtx5070-qwen3-8b-hf-pytorch_hf-r1-kv-quantized_fp8",
+          "timestamp_utc": "2026-12-22T18:24:50Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "pytorch_hf",
+            "tool": "transformers+accelerate",
+            "version": "5.27.1",
+            "extra_libs": {
+              "torch": "2.11.0+cu128",
+              "transformers": "5.27.1",
+              "accelerate": "1.16.0",
+              "bitsandbytes": "0.51.0",
+              "airllm": "4.0.1"
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-8B",
+            "filename": "Qwen3-8B-HF",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "BFLOAT16",
+            "file_size_bytes": 16381516776,
+            "sha256": null
+          },
+          "config": {
+            "strategy": "bnb_4bit",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "mode": "bnb_4bit",
+              "bnb_4bit_quant_type": "nf4",
+              "bnb_4bit_use_double_quant": true,
+              "bnb_4bit_compute_dtype": "bfloat16",
+              "kv_cache": "quantized_fp8"
+            },
+            "command": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/bin/python -m offload_optimiser.backends.pytorch_worker --payload-json '{\"airllm_compression\":\"4bit\",\"airllm_delete_original\":false,\"airllm_prefetching\":true,\"airllm_shards_dir\":null,\"bnb_4bit_compute_dtype\":\"bfloat16\",\"bnb_4bit_quant_type\":\"nf4\",\"bnb_4bit_use_double_quant\":true,\"ctx_size\":4096,\"device_map\":\"auto\",\"disable_thinking\":true,\"dtype\":\"bfloat16\",\"kv_cache\":{\"cache_config\":{\"backend\":\"fp8\"},\"cache_implementation\":\"quantized\",\"mode\":\"quantized_fp8\"},\"llm_int8_enable_fp32_cpu_offload\":false,\"max_memory\":null,\"mode\":\"bnb_4bit\",\"model_family\":\"qwen3\",\"model_path_or_repo\":\"working/benchmarks/models/Qwen3-8B-HF\",\"n_gen\":128,\"n_prompt\":512,\"offload_buffers\":true,\"offload_folder\":null,\"offload_state_dict\":true,\"prompt_text\":\"Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading.\",\"repetitions\":3,\"seed\":42,\"temperature\":0.0,\"warmup_runs\":1}'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 5.608,
+            "pp_tps_mean": 3015.884,
+            "pp_tps_stddev": 12.515,
+            "pp_tps_samples": [
+              3004.556,
+              3029.319,
+              3013.776
+            ],
+            "tg_tps_mean": 38.4,
+            "tg_tps_stddev": 0.061,
+            "tg_tps_samples": [
+              38.47,
+              38.366,
+              38.364
+            ],
+            "ttft_ms_mean": 169.77,
+            "ttft_ms_samples": [
+              170.41,
+              169.01,
+              169.89
+            ],
+            "peak_vram_mb": 7547.0,
+            "peak_vram_process_mb": 6282.0,
+            "peak_rss_mb": 16791.36,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 6.43
+          },
+          "notes": "stage=stage3_refine; raw prompt completion (chat template & thinking bypassed)"
+        },
+        "pareto_frontier_run_ids": [
+          "20261222t182411511288z-linux-rtx5070-qwen3-8b-hf-pytorch_hf-r1-verify",
+          "20261222t182450039432z-linux-rtx5070-qwen3-8b-hf-pytorch_hf-r1-kv-quantized_fp8"
+        ]
+      }
+    },
+    {
+      "device_id": "linux-rtx5070",
+      "model_filename": "Qwen3-14B-Q4_K_M.gguf",
+      "summary": {
+        "total_runs": 24,
+        "ok_runs": 24,
+        "failed_runs": 0,
+        "status_counts": {
+          "ok": 24
+        },
+        "fastest_decode": {
+          "schema_version": "1.0",
+          "run_id": "20261222t183340962894z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-r2-lm-mlock",
+          "timestamp_utc": "2026-12-22T18:33:40Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-14B-GGUF",
+            "filename": "Qwen3-14B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 9001752960,
+            "sha256": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0"
+          },
+          "config": {
+            "strategy": "llamacpp_auto_fit",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mlock",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "on",
+              "reasoning": "off"
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-14B-Q4_K_M.gguf -fit on -ctk f16 -ctv f16 -fa on -lm mlock -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 0.733,
+            "pp_tps_mean": 2675.207,
+            "pp_tps_stddev": 7.595,
+            "pp_tps_samples": [
+              2667.57,
+              2682.76,
+              2675.29
+            ],
+            "tg_tps_mean": 66.687,
+            "tg_tps_stddev": 0.021,
+            "tg_tps_samples": [
+              66.67,
+              66.68,
+              66.71
+            ],
+            "ttft_ms_mean": 217.597,
+            "ttft_ms_samples": [
+              218.18,
+              217.03,
+              217.58
+            ],
+            "peak_vram_mb": 10529.0,
+            "peak_vram_process_mb": 9342.0,
+            "peak_rss_mb": 1031.99,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "fastest_prefill_or_ttft": {
+          "schema_version": "1.0",
+          "run_id": "20261222t183340962894z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-r2-lm-mlock",
+          "timestamp_utc": "2026-12-22T18:33:40Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-14B-GGUF",
+            "filename": "Qwen3-14B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 9001752960,
+            "sha256": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0"
+          },
+          "config": {
+            "strategy": "llamacpp_auto_fit",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mlock",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "on",
+              "reasoning": "off"
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-14B-Q4_K_M.gguf -fit on -ctk f16 -ctv f16 -fa on -lm mlock -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 0.733,
+            "pp_tps_mean": 2675.207,
+            "pp_tps_stddev": 7.595,
+            "pp_tps_samples": [
+              2667.57,
+              2682.76,
+              2675.29
+            ],
+            "tg_tps_mean": 66.687,
+            "tg_tps_stddev": 0.021,
+            "tg_tps_samples": [
+              66.67,
+              66.68,
+              66.71
+            ],
+            "ttft_ms_mean": 217.597,
+            "ttft_ms_samples": [
+              218.18,
+              217.03,
+              217.58
+            ],
+            "peak_vram_mb": 10529.0,
+            "peak_vram_process_mb": 9342.0,
+            "peak_rss_mb": 1031.99,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "lowest_memory": {
+          "schema_version": "1.0",
+          "run_id": "20261222t183545648881z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-lowmem-verify",
+          "timestamp_utc": "2026-12-22T18:35:45Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-14B-GGUF",
+            "filename": "Qwen3-14B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 9001752960,
+            "sha256": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0"
+          },
+          "config": {
+            "strategy": "cpu_only",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": 0
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-14B-Q4_K_M.gguf -fit off -ngl 0 -ctk f16 -ctv f16 -fa on -lm mmap -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 0.444,
+            "pp_tps_mean": 489.723,
+            "pp_tps_stddev": 10.107,
+            "pp_tps_samples": [
+              492.29,
+              478.58,
+              498.3
+            ],
+            "tg_tps_mean": 6.543,
+            "tg_tps_stddev": 0.035,
+            "tg_tps_samples": [
+              6.54,
+              6.51,
+              6.58
+            ],
+            "ttft_ms_mean": 1259.897,
+            "ttft_ms_samples": [
+              1253.96,
+              1286.08,
+              1239.65
+            ],
+            "peak_vram_mb": 2233.0,
+            "peak_vram_process_mb": 1142.0,
+            "peak_rss_mb": 9800.18,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_verify"
+        },
+        "pareto_frontier_run_ids": [
+          "20261222t183340962894z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-r2-lm-mlock",
+          "20261222t183415816818z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-r2-ub128",
+          "20261222t183427504646z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-r2-ub256",
+          "20261222t183305803242z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-r2-kv-q4_0",
+          "20261222t183545648881z-linux-rtx5070-qwen3-14b-q4_k_m-llama-cpp-lowmem-verify"
+        ]
+      }
+    },
+    {
+      "device_id": "linux-rtx5070",
+      "model_filename": "Qwen3-30B-A3B-Q4_K_M.gguf",
+      "summary": {
+        "total_runs": 36,
+        "ok_runs": 29,
+        "failed_runs": 7,
+        "status_counts": {
+          "ok": 29,
+          "oom_vram": 6,
+          "error": 1
+        },
+        "fastest_decode": {
+          "schema_version": "1.0",
+          "run_id": "20261222t184124870553z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-kv-promo-ncmoe22",
+          "timestamp_utc": "2026-12-22T18:41:24Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-30B-A3B-GGUF",
+            "filename": "Qwen3-30B-A3B-Q4_K_M.gguf",
+            "architecture": "moe",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 18556685824,
+            "sha256": "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5"
+          },
+          "config": {
+            "strategy": "moe_partial_cpu",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": "all",
+              "n_cpu_moe": 22
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-30B-A3B-Q4_K_M.gguf -fit off -ngl all -ncmoe 22 -ctk q4_0 -ctv q4_0 -fa on -lm mmap -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 1.163,
+            "pp_tps_mean": 1097.303,
+            "pp_tps_stddev": 8.412,
+            "pp_tps_samples": [
+              1107.01,
+              1092.15,
+              1092.75
+            ],
+            "tg_tps_mean": 76.04,
+            "tg_tps_stddev": 0.052,
+            "tg_tps_samples": [
+              76.07,
+              75.98,
+              76.07
+            ],
+            "ttft_ms_mean": 507.113,
+            "ttft_ms_samples": [
+              502.76,
+              509.43,
+              509.15
+            ],
+            "peak_vram_mb": 11672.0,
+            "peak_vram_process_mb": 10610.0,
+            "peak_rss_mb": 18158.7,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "fastest_prefill_or_ttft": {
+          "schema_version": "1.0",
+          "run_id": "20261222t184153041198z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-lm-none",
+          "timestamp_utc": "2026-12-22T18:41:53Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-30B-A3B-GGUF",
+            "filename": "Qwen3-30B-A3B-Q4_K_M.gguf",
+            "architecture": "moe",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 18556685824,
+            "sha256": "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5"
+          },
+          "config": {
+            "strategy": "moe_partial_cpu",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "load_mode": "none",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": "all",
+              "n_cpu_moe": 22
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-30B-A3B-Q4_K_M.gguf -fit off -ngl all -ncmoe 22 -ctk q4_0 -ctv q4_0 -fa on -lm none -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 4.01,
+            "pp_tps_mean": 1463.61,
+            "pp_tps_stddev": 92.387,
+            "pp_tps_samples": [
+              1370.22,
+              1554.96,
+              1465.65
+            ],
+            "tg_tps_mean": 73.607,
+            "tg_tps_stddev": 1.589,
+            "tg_tps_samples": [
+              75.13,
+              73.73,
+              71.96
+            ],
+            "ttft_ms_mean": 384.897,
+            "ttft_ms_samples": [
+              408.87,
+              362.12,
+              383.7
+            ],
+            "peak_vram_mb": 11688.0,
+            "peak_vram_process_mb": 10610.0,
+            "peak_rss_mb": 8655.83,
+            "swap_used_delta_mb": 140.26,
+            "disk_read_mb": 6348.74
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "lowest_memory": {
+          "schema_version": "1.0",
+          "run_id": "20261222t184348799236z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-lowmem-verify",
+          "timestamp_utc": "2026-12-22T18:43:48Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-30B-A3B-GGUF",
+            "filename": "Qwen3-30B-A3B-Q4_K_M.gguf",
+            "architecture": "moe",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 18556685824,
+            "sha256": "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5"
+          },
+          "config": {
+            "strategy": "cpu_only",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": 0
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-30B-A3B-Q4_K_M.gguf -fit off -ngl 0 -ctk f16 -ctv f16 -fa on -lm mmap -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 300,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 0.695,
+            "pp_tps_mean": 501.65,
+            "pp_tps_stddev": 1.628,
+            "pp_tps_samples": [
+              503.4,
+              501.37,
+              500.18
+            ],
+            "tg_tps_mean": 23.787,
+            "tg_tps_stddev": 0.166,
+            "tg_tps_samples": [
+              23.63,
+              23.77,
+              23.96
+            ],
+            "ttft_ms_mean": 1122.48,
+            "ttft_ms_samples": [
+              1118.99,
+              1123.1,
+              1125.35
+            ],
+            "peak_vram_mb": 1818.0,
+            "peak_vram_process_mb": 848.0,
+            "peak_rss_mb": 18801.26,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_verify"
+        },
+        "pareto_frontier_run_ids": [
+          "20261222t184124870553z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-kv-promo-ncmoe22",
+          "20261222t184219972542z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-lm-mlock",
+          "20261222t184028509432z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r1-ub256",
+          "20261222t184153041198z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-lm-none",
+          "20261222t184321849192z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-ub256",
+          "20261222t183741093524z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r1-verify-base",
+          "20261222t184014224765z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r1-ub128",
+          "20261222t183755284023z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r1-kv-q8_0",
+          "20261222t183927314617z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r1-lm-mlock",
+          "20261222t184111504827z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-kv-q4_0",
+          "20261222t183809581373z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r1-kv-q4_0",
+          "20261222t184043877128z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-r2-verify-base",
+          "20261222t184348799236z-linux-rtx5070-qwen3-30b-a3b-q4_k_m-llama-cpp-lowmem-verify"
+        ]
+      }
+    },
+    {
+      "device_id": "linux-rtx5070",
+      "model_filename": "Qwen3-32B-Q4_K_M.gguf",
+      "summary": {
+        "total_runs": 41,
+        "ok_runs": 28,
+        "failed_runs": 13,
+        "status_counts": {
+          "ok": 28,
+          "oom_vram": 11,
+          "error": 2
+        },
+        "fastest_decode": {
+          "schema_version": "1.0",
+          "run_id": "20261222t191237601095z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r2-t4",
+          "timestamp_utc": "2026-12-22T19:12:37Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-32B-GGUF",
+            "filename": "Qwen3-32B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 19762149024,
+            "sha256": "efd971561896866f0e910cce52761ca77b1b138090c7f15fe284676d57d1f689"
+          },
+          "config": {
+            "strategy": "dense_partial_ngl",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 4,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": 34
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-32B-Q4_K_M.gguf -fit off -ngl 34 -ctk q4_0 -ctv q4_0 -fa on -lm mmap -c 4096 -b 2048 -ub 512 -t 4 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 360,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 1.517,
+            "pp_tps_mean": 302.477,
+            "pp_tps_stddev": 6.593,
+            "pp_tps_samples": [
+              295.23,
+              304.08,
+              308.12
+            ],
+            "tg_tps_mean": 5.543,
+            "tg_tps_stddev": 0.076,
+            "tg_tps_samples": [
+              5.46,
+              5.56,
+              5.61
+            ],
+            "ttft_ms_mean": 1972.83,
+            "ttft_ms_samples": [
+              2018.87,
+              1962.23,
+              1937.39
+            ],
+            "peak_vram_mb": 11619.0,
+            "peak_vram_process_mb": 10506.0,
+            "peak_rss_mb": 19308.51,
+            "swap_used_delta_mb": 0.0,
+            "disk_read_mb": 0.0
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "fastest_prefill_or_ttft": {
+          "schema_version": "1.0",
+          "run_id": "20261222t190153896215z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r1-ub1024",
+          "timestamp_utc": "2026-12-22T19:01:53Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-32B-GGUF",
+            "filename": "Qwen3-32B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 19762149024,
+            "sha256": "efd971561896866f0e910cce52761ca77b1b138090c7f15fe284676d57d1f689"
+          },
+          "config": {
+            "strategy": "dense_partial_ngl",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 1024,
+              "threads": 8,
+              "fit": "off",
+              "reasoning": "off",
+              "n_gpu_layers": 33
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-32B-Q4_K_M.gguf -fit off -ngl 33 -ctk q4_0 -ctv q4_0 -fa on -lm mmap -c 4096 -b 2048 -ub 1024 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 360,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 1.447,
+            "pp_tps_mean": 573.827,
+            "pp_tps_stddev": 20.399,
+            "pp_tps_samples": [
+              554.72,
+              595.31,
+              571.45
+            ],
+            "tg_tps_mean": 5.377,
+            "tg_tps_stddev": 0.103,
+            "tg_tps_samples": [
+              5.35,
+              5.29,
+              5.49
+            ],
+            "ttft_ms_mean": 1131.473,
+            "ttft_ms_samples": [
+              1164.07,
+              1099.59,
+              1130.76
+            ],
+            "peak_vram_mb": 11738.0,
+            "peak_vram_process_mb": 10540.0,
+            "peak_rss_mb": 19308.62,
+            "swap_used_delta_mb": 3.4,
+            "disk_read_mb": 0.02
+          },
+          "notes": "stage=stage3_refine"
+        },
+        "lowest_memory": {
+          "schema_version": "1.0",
+          "run_id": "20261222t191935332710z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-lowmem-verify",
+          "timestamp_utc": "2026-12-22T19:19:35Z",
+          "device": {
+            "id": "linux-rtx5070",
+            "os": "linux",
+            "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+            "cpu_cores_physical": 8,
+            "cpu_threads": 16,
+            "gpu": "NVIDIA GeForce RTX 5070",
+            "vram_total_mb": 12227,
+            "ram_total_mb": 31190,
+            "driver_or_os_ver": "620.85.02",
+            "power_state": "ac"
+          },
+          "backend": {
+            "name": "llama.cpp",
+            "tool": "llama-completion",
+            "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+            "extra_libs": {
+              "supports_load_mode": true,
+              "supports_cpu_moe": true,
+              "supports_n_cpu_moe": true,
+              "supports_moe_cache_mib": true,
+              "supports_moe_cache_fit": false,
+              "supports_n_cpu_ffn": true,
+              "supports_reasoning": true,
+              "supports_no_conversation": true
+            }
+          },
+          "model": {
+            "repo_id": "Qwen/Qwen3-32B-GGUF",
+            "filename": "Qwen3-32B-Q4_K_M.gguf",
+            "architecture": "dense",
+            "params_total_b": null,
+            "params_active_b": null,
+            "quant": "Q4_K_M",
+            "file_size_bytes": 19762149024,
+            "sha256": "efd971561896866f0e910cce52761ca77b1b138090c7f15fe284676d57d1f689"
+          },
+          "config": {
+            "strategy": "llamacpp_auto_fit",
+            "ctx_size": 4096,
+            "n_prompt": 512,
+            "n_gen": 128,
+            "n_depth": 0,
+            "params": {
+              "flash_attn": "on",
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "load_mode": "mmap",
+              "batch_size": 2048,
+              "ubatch_size": 512,
+              "threads": 8,
+              "fit": "on",
+              "reasoning": "off"
+            },
+            "command": "/usr/sbin/llama-completion -m working/benchmarks/models/Qwen3-32B-Q4_K_M.gguf -fit on -ctk f16 -ctv f16 -fa on -lm mmap -c 4096 -b 2048 -ub 512 -t 8 -n 128 --temp 0.00 --top-k 1 -s 42 --reasoning off --ignore-eos --perf --simple-io --no-display-prompt -no-cnv -p 'Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large transformer language models on consumer hardware. Cover prefill compute bottlenecks, autoregressive decode memory bandwidth limits, KV cache growth with context length, and practical trade-offs between quantization and layer-wise CPU offloading. Explain how memory hierarchy, virtual memory paging, PCIe bandwidth, and GPU tensor offloading interact when executing large'"
+          },
+          "workload": {
+            "prompt_id": "bench-512-v1",
+            "warmup_runs": 1,
+            "repetitions": 3,
+            "timeout_s": 360,
+            "temperature": 0.0
+          },
+          "metrics": {
+            "status": "ok",
+            "exit_code": 0,
+            "error_message": null,
+            "load_time_s": 1.502,
+            "pp_tps_mean": 340.513,
+            "pp_tps_stddev": 2.026,
+            "pp_tps_samples": [
+              342.65,
+              340.27,
+              338.62
+            ],
+            "tg_tps_mean": 5.083,
+            "tg_tps_stddev": 0.055,
+            "tg_tps_samples": [
+              5.12,
+              5.11,
+              5.02
+            ],
+            "ttft_ms_mean": 1788.41,
+            "ttft_ms_samples": [
+              1776.93,
+              1788.6,
+              1799.7
+            ],
+            "peak_vram_mb": 11291.0,
+            "peak_vram_process_mb": 9702.0,
+            "peak_rss_mb": 19315.46,
+            "swap_used_delta_mb": 176.59,
+            "disk_read_mb": 37.05
+          },
+          "notes": "stage=stage3_verify"
+        },
+        "pareto_frontier_run_ids": [
+          "20261222t191237601095z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r2-t4",
+          "20261222t190741087297z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r2-kv-promo-ngl-34",
+          "20261222t185032340551z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r1-kv-q4_0",
+          "20261222t185407999815z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r1-lm-mlock",
+          "20261222t185903226159z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r1-ub128",
+          "20261222t190153896215z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r1-ub1024",
+          "20261222t190030262684z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r1-ub256",
+          "20261222t190618063424z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r2-kv-q4_0",
+          "20261222t190450524068z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-r2-kv-q8_0",
+          "20261222t191935332710z-linux-rtx5070-qwen3-32b-q4_k_m-llama-cpp-lowmem-verify"
+        ]
+      }
+    }
+  ]
+}

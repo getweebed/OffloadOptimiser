@@ -1,0 +1,119 @@
+{
+  "manifest_version": "1.0",
+  "generated_utc": "2026-12-23T02:00:00Z",
+  "models": [
+    {
+      "id": "qwen3-8b-gguf",
+      "repo_id": "Qwen/Qwen3-8B-GGUF",
+      "repo_commit_sha": "7c41481f57cb95916b40956ab2f0b139b296d974",
+      "filename": "Qwen3-8B-Q4_K_M.gguf",
+      "format": "gguf",
+      "architecture": "dense",
+      "params_total_b": 8.2,
+      "params_active_b": 8.2,
+      "quant": "Q4_K_M",
+      "license": "Apache-2.0",
+      "gated": false,
+      "local_path": "working/benchmarks/models/Qwen3-8B-Q4_K_M.gguf",
+      "download_url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+      "size_bytes": 5027783488,
+      "size_gib": 4.682,
+      "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+    },
+    {
+      "id": "qwen3-8b-hf",
+      "repo_id": "Qwen/Qwen3-8B",
+      "repo_commit_sha": "b968826d9c46dd6066d109eabc6255188de91218",
+      "filename": "Qwen3-8B-HF",
+      "format": "huggingface_safetensors",
+      "architecture": "dense",
+      "params_total_b": 8.2,
+      "params_active_b": 8.2,
+      "quant": "BF16",
+      "license": "Apache-2.0",
+      "gated": false,
+      "local_path": "working/benchmarks/models/Qwen3-8B-HF",
+      "download_url": "https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218",
+      "size_bytes": 16381516776,
+      "size_gib": 15.256,
+      "total_dir_bytes": 16397461266,
+      "safetensors_files": [
+        {
+          "filename": "model-00001-of-00005.safetensors",
+          "size_bytes": 3996250744
+        },
+        {
+          "filename": "model-00002-of-00005.safetensors",
+          "size_bytes": 3993160032
+        },
+        {
+          "filename": "model-00003-of-00005.safetensors",
+          "size_bytes": 3959604768
+        },
+        {
+          "filename": "model-00004-of-00005.safetensors",
+          "size_bytes": 3187841392
+        },
+        {
+          "filename": "model-00005-of-00005.safetensors",
+          "size_bytes": 1244659840
+        }
+      ],
+      "sha256": null
+    },
+    {
+      "id": "qwen3-14b-gguf",
+      "repo_id": "Qwen/Qwen3-14B-GGUF",
+      "repo_commit_sha": "530227a7d994db8eca5ab5ced2fb692b614357fd",
+      "filename": "Qwen3-14B-Q4_K_M.gguf",
+      "format": "gguf",
+      "architecture": "dense",
+      "params_total_b": 14.8,
+      "params_active_b": 14.8,
+      "quant": "Q4_K_M",
+      "license": "Apache-2.0",
+      "gated": false,
+      "local_path": "working/benchmarks/models/Qwen3-14B-Q4_K_M.gguf",
+      "download_url": "https://huggingface.co/Qwen/Qwen3-14B-GGUF/resolve/530227a7d994db8eca5ab5ced2fb692b614357fd/Qwen3-14B-Q4_K_M.gguf",
+      "size_bytes": 9001752960,
+      "size_gib": 8.384,
+      "sha256": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0"
+    },
+    {
+      "id": "qwen3-32b-gguf",
+      "repo_id": "Qwen/Qwen3-32B-GGUF",
+      "repo_commit_sha": "938a7432affaec9157f883a87164e2646ae17555",
+      "filename": "Qwen3-32B-Q4_K_M.gguf",
+      "format": "gguf",
+      "architecture": "dense",
+      "params_total_b": 32.8,
+      "params_active_b": 32.8,
+      "quant": "Q4_K_M",
+      "license": "Apache-2.0",
+      "gated": false,
+      "local_path": "working/benchmarks/models/Qwen3-32B-Q4_K_M.gguf",
+      "download_url": "https://huggingface.co/Qwen/Qwen3-32B-GGUF/resolve/938a7432affaec9157f883a87164e2646ae17555/Qwen3-32B-Q4_K_M.gguf",
+      "size_bytes": 19762149024,
+      "size_gib": 18.405,
+      "sha256": "efd971561896866f0e910cce52761ca77b1b138090c7f15fe284676d57d1f689"
+    },
+    {
+      "id": "qwen3-30b-a3b-gguf",
+      "repo_id": "Qwen/Qwen3-30B-A3B-GGUF",
+      "repo_commit_sha": "e4d4bafdfb96a411a163846265362aceb0b9c63a",
+      "filename": "Qwen3-30B-A3B-Q4_K_M.gguf",
+      "format": "gguf",
+      "architecture": "moe",
+      "params_total_b": 30.5,
+      "params_active_b": 3.3,
+      "quant": "Q4_K_M",
+      "license": "Apache-2.0",
+      "gated": false,
+      "local_path": "working/benchmarks/models/Qwen3-30B-A3B-Q4_K_M.gguf",
+      "download_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-GGUF/resolve/e4d4bafdfb96a411a163846265362aceb0b9c63a/Qwen3-30B-A3B-Q4_K_M.gguf",
+      "size_bytes": 18556685824,
+      "size_gib": 17.282,
+      "sha256": "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "device_id": "linux-rtx5070",
+  "os_name": "linux",
+  "os_version": "Linux-7.3.10-1-cachyos-x86_64-with-glibc2.44",
+  "arch": "x86_64",
+  "cpu_model": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "cpu_cores_physical": 8,
+  "cpu_threads": 16,
+  "ram_total_mb": 31190,
+  "ram_available_mb": 24607,
+  "swap_total_mb": 31189,
+  "swap_used_mb": 1283,
+  "disk_free_gb": 209.94,
+  "power_state": "ac",
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 5070",
+      "vendor": "nvidia",
+      "vram_total_mb": 12227,
+      "vram_free_mb": 10793,
+      "vram_used_mb": 1033,
+      "driver_version": "620.85.02",
+      "unified_memory": false,
+      "index": 0
+    }
+  ],
+  "tools": {
+    "llama-completion": {
+      "available": true,
+      "path": "/usr/sbin/llama-completion",
+      "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+      "detail": null
+    },
+    "llama-cli": {
+      "available": true,
+      "path": "/usr/sbin/llama-cli",
+      "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+      "detail": null
+    },
+    "llama-bench": {
+      "available": true,
+      "path": "/usr/sbin/llama-bench",
+      "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+      "detail": null
+    },
+    "llama-server": {
+      "available": true,
+      "path": "/usr/sbin/llama-server",
+      "version": "version: 1.2.0-dev (build 13368, commit 7b923e60af)",
+      "detail": null
+    },
+    "nvidia-smi": {
+      "available": true,
+      "path": "/usr/sbin/nvidia-smi",
+      "version": "driver 620.85.02",
+      "detail": null
+    }
+  },
+  "python_libs": {
+    "torch": {
+      "available": true,
+      "path": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/lib/python3.12/site-packages/torch/__init__.py",
+      "version": "2.11.0+cu128",
+      "detail": null
+    },
+    "transformers": {
+      "available": true,
+      "path": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/lib/python3.12/site-packages/transformers/__init__.py",
+      "version": "5.27.1",
+      "detail": null
+    },
+    "accelerate": {
+      "available": true,
+      "path": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/lib/python3.12/site-packages/accelerate/__init__.py",
+      "version": "1.16.0",
+      "detail": null
+    },
+    "bitsandbytes": {
+      "available": true,
+      "path": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/lib/python3.12/site-packages/bitsandbytes/__init__.py",
+      "version": "0.51.0",
+      "detail": null
+    },
+    "psutil": {
+      "available": true,
+      "path": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/lib/python3.12/site-packages/psutil/__init__.py",
+      "version": "7.2.2",
+      "detail": null
+    },
+    "airllm": {
+      "available": true,
+      "path": "/home/weeb/ShowcaseProjects/OffloadOptimiser/working/benchmarks/.venv/lib/python3.12/site-packages/airllm/__init__.py",
+      "version": "4.0.1",
+      "detail": null
+    },
+    "mlx_lm": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    },
+    "pynvml": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    }
+  }
+}

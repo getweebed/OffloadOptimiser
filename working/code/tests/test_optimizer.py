@@ -111,14 +111,15 @@ class SyntheticMockBackend(BackendAdapter):
                         return self._oom(config, cmd)
                     tg = 26.0 - 0.5 * ncffn
                     return self._ok(config, cmd, tg=max(4.0, tg), pp=tg * 11.0, vram=10000.0 - 100.0 * ncffn, rss=17000.0)
-                if isinstance(ngl, int):
-                    if ngl > (self.max_dense_ngl + kv_bonus):
+                if isinstance(ngl, int) or ngl == "all":
+                    eff_ngl = (model.n_layers + 1) if ngl == "all" else int(ngl)
+                    if eff_ngl > (self.max_dense_ngl + kv_bonus):
                         return self._oom(config, cmd)
-                    tg = 3.5 + 0.9 * ngl + (1.2 if p.get("threads") == 8 else 0.0)
+                    tg = 3.5 + 0.9 * eff_ngl + (1.2 if p.get("threads") == 8 else 0.0)
                     if p.get("cache_type_k") == "q8_0":
                         tg += 0.8
-                    vram = 800.0 + 380.0 * ngl
-                    return self._ok(config, cmd, tg=tg, pp=tg * 10.0, vram=vram, rss=20000.0 - 300.0 * ngl)
+                    vram = 800.0 + 380.0 * eff_ngl
+                    return self._ok(config, cmd, tg=tg, pp=tg * 10.0, vram=vram, rss=20000.0 - 300.0 * eff_ngl)
 
             # Fallback baseline (-fit on, etc.)
             return self._ok(config, cmd, tg=14.0, pp=160.0, vram=9500.0, rss=16000.0)
@@ -486,6 +487,89 @@ class TestAutoOptimizer(unittest.TestCase):
         air_trials = [c for c in rep.planned_configs if c.strategy == "airllm"]
         self.assertEqual(len(air_trials), 1)
         self.assertIsNone(air_trials[0].params["airllm_compression"])
+
+    def test_dense_full_gpu_uses_ngl_all_and_skips_cpu_threads(self) -> None:
+        hw = _pc_hw()
+        model = ModelSpec(
+            path_or_repo="Qwen3-8B-Q4_K_M.gguf",
+            architecture="dense",
+            model_family="qwen3",
+            n_layers=36,
+            file_size_bytes=5 * (1024**3),
+        )
+        # Model fits completely on GPU (all 36 blocks + output head = 37)
+        mock_backend = SyntheticMockBackend("llama.cpp", max_dense_ngl=37)
+        opt = AutoOptimizer(
+            hardware=hw,
+            model=model,
+            workload=WorkloadSpec(repetitions=1),
+            backends={"llama.cpp": mock_backend},
+            config=OptimizerConfig(),
+        )
+        report = opt.run()
+        full_trials = [c for c in mock_backend.calls if c.strategy == "dense_full_gpu"]
+        self.assertGreater(len(full_trials), 0)
+        self.assertTrue(all(c.params.get("n_gpu_layers") == "all" for c in full_trials))
+        # No -ncffn probes should run when full GPU fits
+        self.assertFalse(any(c.strategy == "dense_hybrid_ncffn" for c in mock_backend.calls))
+        # Stage 3 on dense_full_gpu (-ngl all) should skip CPU thread sweep
+        full_stage3_threads = [
+            c for c in mock_backend.calls
+            if c.stage == "stage3_refine"
+            and c.strategy == "dense_full_gpu"
+            and "-t" in c.label
+        ]
+        self.assertEqual(full_stage3_threads, [])
+
+    def test_moe_cache_mib_accounts_for_desktop_vram_usage(self) -> None:
+        # Simulate heavy desktop VRAM usage (5500 MiB already used of 12227 MiB)
+        hw = HardwareProfile(
+            device_id="linux-rtx5070",
+            os_name="linux",
+            os_version="Linux",
+            arch="x86_64",
+            cpu_model="Ryzen 7 7800X3D",
+            cpu_cores_physical=8,
+            cpu_threads=16,
+            ram_total_mb=32768,
+            ram_available_mb=24000,
+            gpus=[GPUInfo("RTX 5070", "nvidia", 12227, 6727, 5500, "620.85")],
+        )
+        model = ModelSpec(
+            path_or_repo="Qwen3-30B-A3B-Q4_K_M.gguf",
+            architecture="moe",
+            model_family="qwen3",
+            n_layers=48,
+            n_experts=128,
+            file_size_bytes=18 * (1024**3),
+        )
+
+        class DesktopAwareMoEBackend(SyntheticMockBackend):
+            def run_trial(self, m, cfg, wl, h):
+                out = super().run_trial(m, cfg, wl, h)
+                if cfg.params.get("cpu_moe") and not cfg.params.get("moe_cache_mib"):
+                    # Desktop (5500) + process (3500) = 9000 total GPU VRAM used
+                    out.metrics.peak_vram_mb = 9000.0
+                    out.metrics.peak_vram_process_mb = 3500.0
+                return out
+
+        mock_backend = DesktopAwareMoEBackend("llama.cpp", min_ncmoe=30)
+        opt = AutoOptimizer(
+            hardware=hw,
+            model=model,
+            workload=WorkloadSpec(repetitions=1),
+            backends={"llama.cpp": mock_backend},
+            config=OptimizerConfig(vram_safety_margin_mb=1024),
+        )
+        opt.run()
+        # Remaining VRAM = 12227 - 9000 - 1024 = 2203 MiB; 75% max cache <= 1652 MiB
+        cache_sizes = [
+            int(c.params["moe_cache_mib"])
+            for c in mock_backend.calls
+            if c.strategy == "moe_cpu_gpu_cache" and c.params.get("moe_cache_mib")
+        ]
+        self.assertGreater(len(cache_sizes), 0)
+        self.assertLessEqual(max(cache_sizes), 1700)
 
 
 if __name__ == "__main__":

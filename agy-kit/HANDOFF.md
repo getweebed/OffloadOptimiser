@@ -8,16 +8,20 @@
 - **Phase 2 (Offload Research):** PASSED & committed (`21b8a76`):
   - `working/research/offload-taxonomy-v1.md` (`87892af7...`)
   - `working/research/benchmark-plan-v1.md` (`c0902f6a...`)
-- **Phase 3 (Core CLI, profiler, backends & optimizer — `working/code/`):** **PASSED** (awaiting user OK to commit):
-  - `003-core-cli-optimizer` (initial build + Fix Round 1 by `oo-builder`, 52/52 unit tests passing including `psutil=None`).
-  - `005-review-code-r2` (`oo-checker`): **Verdict: PASS** — all 8 findings from `004-review-code.result.md` verified fixed with zero regressions (`pyproject.toml` `0f9fade3...`, `cli.py` `81771d6a...`).
-- Running agent tabs: `oo-builder` (idle, Neon High), `oo-checker` (idle). `oo-researcher` stopped.
+- **Phase 3 (Core CLI, profiler, backends & optimizer — `working/code/`):** **PASSED & committed (`f8c6263`)**, 52/52 tests passing. Per-role `--model` pinning committed (`7dcca76`).
+- **Phase 4 (Real Hardware Benchmarks — `working/benchmarks/`):**
+  - **Linux PC (RTX 5070 12 GB + 32 GB RAM) PASSED & committed:**
+    - `006-phase4-linux-benchmarks` (`oo-builder`): 137 real trials across 5 models (`Qwen3-8B` GGUF & HF BF16, `Qwen3-14B`, `Qwen3-30B-A3B` MoE, `Qwen3-32B` Dense) + 4 live code fixes (55/55 unit tests passing).
+    - `007-review-linux-benchmarks` (`oo-checker`, Gemini Neon High): **Verdict: PASS** — 137/137 strict JSONL valid, exact byte-for-byte `offload-opt analyze` match, 0/137 command mismatches, 4 Small notes saved for Phase 5 report precision.
+  - **Remaining in Phase 4:** MacBook (8 GB RAM) & iPhone 15 (6 GB RAM) benchmark kit + runs.
+- Running agent tabs: `oo-builder` (idle, Neon High), `oo-checker` (idle, Neon High). `oo-researcher` stopped.
 - Background tasks to restart: none.
-- Uncommitted files: `working/code/` (Fix Round 1), `agy-kit/tasks/003-core-cli-optimizer.result.md`, `agy-kit/tasks/005-review-code-r2.md`, `agy-kit/tasks/005-review-code-r2.result.md`, `agy-kit/HANDOFF.md`, `agy-kit/STATUS.md`.
+- Uncommitted files: none (clean working tree; weights in `working/benchmarks/models/`, venv in `working/benchmarks/.venv/`, and `*.egg-info/` are gitignored).
 
 ## Next
-1. Get user OK to commit Phase 3 (plus optional per-role `--model` pinning in `kit-start` + `roles.json` if user wants it).
-2. Start **Phase 4 (real hardware benchmarks)** on RTX 5070 PC, 8 GB MacBook, and iPhone 15 (check MacBook exact specs + set up Python 3.11/3.12 venv for PyTorch/HF on Linux PC alongside `llama-completion`).
+1. Confirm exact MacBook model/chip (e.g. M2 MacBook Air 8 GB) and have `oo-builder` generate the self-contained **MacBook run script + iPhone 15 (PocketPal AI) checklist**.
+2. Run & import MacBook + iPhone 15 JSONL results into `working/benchmarks/raw/`, verify with `oo-checker`.
+3. **Phase 5:** Build charts, technical benchmark report, and portfolio GitHub `README.md` (`oo-builder` → `oo-checker` → `outbox/`).
 
 ## Open problems
 - Confirm exact MacBook model/chip (user noted 8 GB RAM, M2 TBC) before Phase 4 MacBook runs.

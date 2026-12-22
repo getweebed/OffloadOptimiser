@@ -287,7 +287,7 @@ def probe_hf_config(path: str | Path, repo_id: str = "") -> ModelSpec:
     return ModelSpec(
         path_or_repo=str(target),
         repo_id=repo_id or model_dir.name,
-        filename=config_file.name,
+        filename=model_dir.name,
         architecture="moe" if is_moe else "dense",
         model_family=family,
         n_layers=n_layers,

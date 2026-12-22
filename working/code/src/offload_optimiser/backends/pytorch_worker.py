@@ -237,7 +237,12 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
     except Exception as exc:
         msg = str(exc)
         low = msg.lower()
-        if "out of memory" in low and ("cuda" in low or "cublas" in low or "mps" in low):
+        if (
+            ("out of memory" in low and ("cuda" in low or "cublas" in low or "mps" in low))
+            or "enough gpu ram" in low
+            or "llm_int8_enable_fp32_cpu_offload" in low
+            or "some modules are dispatched on the cpu or the disk" in low
+        ):
             return {"status": "oom_vram", "error_message": msg}
         if "out of memory" in low or "cannot allocate" in low:
             return {"status": "oom_ram", "error_message": msg}

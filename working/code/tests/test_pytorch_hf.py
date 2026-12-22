@@ -402,6 +402,18 @@ class TestPyTorchHFAdapter(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("GGUF", reason or "")
 
+    def test_bnb_8bit_cpu_dispatch_valueerror_classified_as_oom_vram(self) -> None:
+        from offload_optimiser.backends.base import classify_failure
+
+        msg = (
+            "Some modules are dispatched on the CPU or the disk. "
+            "Make sure you have enough GPU RAM to fit the quantized model. "
+            "If you want to dispatch the model on the CPU or the disk while keeping these modules in 32-bit, "
+            "you need to set `llm_int8_enable_fp32_cpu_offload=True` and pass a custom `device_map`."
+        )
+        status, _ = classify_failure(1, "", msg, timed_out=False)
+        self.assertEqual(status, "oom_vram")
+
 
 if __name__ == "__main__":
     unittest.main()

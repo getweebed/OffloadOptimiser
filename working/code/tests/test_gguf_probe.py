@@ -120,6 +120,7 @@ class TestModelProber(unittest.TestCase):
             (mdir / "model.safetensors").write_bytes(b"\x00" * 2048)
 
             spec = probe_hf_config(mdir, repo_id="Qwen/Qwen3-8B")
+            self.assertEqual(spec.filename, "Qwen3-8B")
             self.assertEqual(spec.architecture, "dense")
             self.assertEqual(spec.n_layers, 36)
             self.assertEqual(spec.n_kv_heads, 8)

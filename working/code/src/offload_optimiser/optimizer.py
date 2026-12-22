@@ -451,13 +451,13 @@ class AutoOptimizer:
 
         if self.cfg.dry_run:
             # Show planned binary-search anchor probes (full, midpoint) + hybrid ncffn
-            for ngl in (n_layers, max(1, n_layers // 2)):
+            for ngl in ("all", max(1, n_layers // 2)):
                 t = self._make_trial(
                     "llama.cpp",
-                    "dense_full_gpu" if ngl == n_layers else "dense_partial_ngl",
+                    "dense_full_gpu" if ngl == "all" else "dense_partial_ngl",
                     dict(base_params, n_gpu_layers=ngl),
                     "stage2_boundary",
-                    f"ngl{ngl}",
+                    "ngl-all" if ngl == "all" else f"ngl{ngl}",
                     probe_wl,
                 )
                 self._run_or_plan(t, probe_wl)
@@ -473,29 +473,32 @@ class AutoOptimizer:
                 self._run_or_plan(t_ffn, probe_wl)
             return results
 
-        # Binary search max non-OOM `-ngl` in [0, n_layers] with monotonic OOM pruning
+        # Binary search max non-OOM `-ngl` in [0, n_layers] with monotonic OOM pruning.
+        # First test full GPU (`-ngl all`) because llama.cpp counts output.weight as an extra
+        # layer (n_layers + 1); passing `-ngl n_layers` leaves layer 0 on CPU.
         lo = 0
         hi = n_layers
         oom_ceiling: int | None = None
+        full_gpu_ok = False
         best_ngl = 0
 
-        # First test full GPU (`n_layers`) so models that fit skip unnecessary binary steps
         t_full = self._make_trial(
             "llama.cpp",
             "dense_full_gpu",
-            dict(base_params, n_gpu_layers=n_layers),
+            dict(base_params, n_gpu_layers="all"),
             "stage2_boundary",
-            f"ngl{n_layers}",
+            "ngl-all",
             probe_wl,
         )
         rec_full = self._run_or_plan(t_full, probe_wl)
         results.append((t_full, rec_full))
         if self._is_ok(rec_full):
-            best_ngl = n_layers
+            full_gpu_ok = True
+            best_ngl = n_layers + 1
         else:
             if self._is_vram_oom(rec_full):
-                oom_ceiling = n_layers
-            hi = n_layers - 1
+                oom_ceiling = n_layers + 1
+            hi = n_layers
             while lo <= hi:
                 mid = (lo + hi + 1) // 2
                 if mid == 0:
@@ -526,7 +529,7 @@ class AutoOptimizer:
                     hi = mid - 1
 
         # Compare hybrid `-ncffn` (attention on GPU, dense FFN on CPU) if full GPU didn't fit
-        if best_ngl < n_layers and (caps is None or caps.supports_n_cpu_ffn):
+        if not full_gpu_ok and (caps is None or caps.supports_n_cpu_ffn):
             lo_f = 1
             hi_f = n_layers
             best_ffn: int | None = None
@@ -651,8 +654,22 @@ class AutoOptimizer:
 
             # 3. `-cmoe` + `--moe-cache-mib` at 25%, 50%, 75% of remaining VRAM headroom
             if self._is_ok(rec_cmoe) and (caps is None or caps.supports_moe_cache_mib):
-                used_vram = float(rec_cmoe.metrics.get("peak_vram_process_mb") or rec_cmoe.metrics.get("peak_vram_mb") or 0.0) if rec_cmoe else 0.0
-                rem_vram = max(0.0, float(self.hardware.vram_total_mb) - used_vram - self.cfg.vram_safety_margin_mb)
+                total_used_vram = rec_cmoe.metrics.get("peak_vram_mb") if rec_cmoe else None
+                proc_used_vram = rec_cmoe.metrics.get("peak_vram_process_mb") if rec_cmoe else None
+                if total_used_vram is not None:
+                    rem_vram = max(
+                        0.0,
+                        float(self.hardware.vram_total_mb)
+                        - float(total_used_vram)
+                        - self.cfg.vram_safety_margin_mb,
+                    )
+                else:
+                    rem_vram = max(
+                        0.0,
+                        float(self.hardware.vram_free_mb)
+                        - float(proc_used_vram or 0.0)
+                        - self.cfg.vram_safety_margin_mb,
+                    )
                 if rem_vram >= 512:
                     for pct in (0.25, 0.50, 0.75):
                         cache_mb = int(rem_vram * pct)
@@ -740,15 +757,15 @@ class AutoOptimizer:
             # If KV quant was chosen and layers/experts were offloaded, test promoting +2 layers / -2 ncmoe
             if winning_kv[0] != "f16" and not self.cfg.dry_run:
                 ngl = best_params.get("n_gpu_layers")
-                if isinstance(ngl, int) and ngl < self.model.n_layers:
-                    promo_ngl = min(self.model.n_layers, ngl + 2)
+                if isinstance(ngl, int) and ngl <= self.model.n_layers:
+                    promo_ngl: int | str = "all" if ngl + 2 > self.model.n_layers else ngl + 2
                     promo_p = dict(best_params, n_gpu_layers=promo_ngl)
                     t_p = self._make_trial(
                         "llama.cpp",
                         base_cfg.strategy,
                         promo_p,
                         "stage3_refine",
-                        f"{prefix}-kv-promo-ngl{promo_ngl}",
+                        f"{prefix}-kv-promo-ngl-{promo_ngl}",
                         verify_wl,
                     )
                     rec_p = self._run_or_plan(t_p, verify_wl)
@@ -809,7 +826,6 @@ class AutoOptimizer:
         # 4. CPU threads sweep (whenever CPU executes layers or experts)
         uses_cpu_compute = (
             best_params.get("n_gpu_layers") != "all"
-            and best_params.get("n_gpu_layers") != self.model.n_layers
         ) or bool(best_params.get("cpu_moe")) or int(best_params.get("n_cpu_moe") or 0) > 0 or int(best_params.get("n_cpu_ffn") or 0) > 0
         if uses_cpu_compute:
             phys = max(1, self.hardware.cpu_cores_physical)

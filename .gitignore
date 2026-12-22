@@ -4,3 +4,10 @@ inbox/*
 __pycache__/
 *.pyc
 .playwright-mcp/
+.venv/
+working/benchmarks/.venv/
+working/benchmarks/models/
+*.gguf
+*.safetensors
+*.bin
+*.egg-info/

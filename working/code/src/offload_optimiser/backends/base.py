@@ -31,6 +31,8 @@ _VRAM_OOM_PATTERNS = (
     re.compile(r"kIOGPUCommandBufferCallbackErrorOutOfMemory", re.IGNORECASE),
     re.compile(r"torch\.OutOfMemoryError", re.IGNORECASE),
     re.compile(r"CUDA error: out of memory", re.IGNORECASE),
+    re.compile(r"enough gpu ram", re.IGNORECASE),
+    re.compile(r"llm_int8_enable_fp32_cpu_offload", re.IGNORECASE),
 )
 
 _RAM_OOM_PATTERNS = (
