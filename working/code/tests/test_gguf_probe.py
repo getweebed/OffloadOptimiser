@@ -127,6 +127,23 @@ class TestModelProber(unittest.TestCase):
             self.assertEqual(spec.file_size_bytes, 2048)
             self.assertEqual(spec.model_family, "qwen3")
 
+    def test_probe_model_require_exists_rejects_missing_local_paths(self) -> None:
+        with self.assertRaises(FileNotFoundError):
+            probe_model("/nonexistent/path/to/model.gguf", require_exists=True)
+
+        with self.assertRaises(FileNotFoundError):
+            probe_model("missing-local.gguf", require_exists=True)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # Directory without config.json must fail when require_exists=True
+            with self.assertRaises(FileNotFoundError):
+                probe_model(tmp, require_exists=True)
+
+        # Remote org/repo HuggingFace ID is permitted
+        hf_spec = probe_model("Qwen/Qwen3-8B", require_exists=True)
+        self.assertEqual(hf_spec.repo_id, "Qwen/Qwen3-8B")
+        self.assertEqual(hf_spec.model_family, "qwen3")
+
 
 if __name__ == "__main__":
     unittest.main()

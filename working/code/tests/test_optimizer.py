@@ -7,9 +7,18 @@ import tempfile
 import unittest
 from typing import Any
 
+from offload_optimiser.analyzer import compute_pareto_summary
 from offload_optimiser.backends.base import BackendAdapter, TrialOutcome
-from offload_optimiser.optimizer import AutoOptimizer, OptimizerConfig, assess_feasibility
+from offload_optimiser.backends.pytorch_hf import PyTorchHFBackend
+from offload_optimiser.optimizer import (
+    AutoOptimizer,
+    OptimizerConfig,
+    assess_feasibility,
+    build_default_backends,
+)
 from offload_optimiser.schema import (
+    SCHEMA_VERSION,
+    BenchmarkRecord,
     GPUInfo,
     HardwareProfile,
     ModelSpec,
@@ -132,6 +141,7 @@ class SyntheticMockBackend(BackendAdapter):
         return self._ok(config, cmd, tg=tg, pp=pp, vram=vram, rss=rss)
 
     def _ok(self, cfg: TrialConfig, cmd: str, *, tg: float, pp: float, vram: float, rss: float) -> TrialOutcome:
+        ttft_ms = round(float(cfg.n_prompt) / max(pp, 1.0) * 1000.0, 2)
         return TrialOutcome(
             config=cfg,
             command_str=cmd,
@@ -146,8 +156,8 @@ class SyntheticMockBackend(BackendAdapter):
                 tg_tps_mean=round(tg, 2),
                 tg_tps_stddev=0.0,
                 tg_tps_samples=[round(tg, 2)],
-                ttft_ms_mean=round(512.0 / max(pp, 1.0) * 1000.0, 2),
-                ttft_ms_samples=[round(512.0 / max(pp, 1.0) * 1000.0, 2)],
+                ttft_ms_mean=ttft_ms,
+                ttft_ms_samples=[ttft_ms],
                 peak_vram_mb=round(vram, 1),
                 peak_vram_process_mb=round(vram * 0.95, 1),
                 peak_rss_mb=round(rss, 1),
@@ -323,6 +333,159 @@ class TestAutoOptimizer(unittest.TestCase):
         self.assertEqual(len(mock_backend.calls), 0)
         self.assertEqual(len(report.records), 0)
         self.assertGreater(len(report.planned_configs), 5)
+
+    def test_short_probe_never_beats_faster_3rep_512_verification_run(self) -> None:
+        # Regression test for Finding 2:
+        # A 1-rep n_prompt=128 probe at 400 tok/s (ttft=320 ms) must NEVER beat
+        # a 2x faster 3-rep n_prompt=512 verification run at 800 tok/s (ttft=640 ms).
+        def _rec(
+            run_id: str,
+            *,
+            n_prompt: int,
+            reps: int,
+            pp: float,
+            tg: float,
+            notes: str,
+        ) -> BenchmarkRecord:
+            return BenchmarkRecord.from_dict(
+                {
+                    "schema_version": SCHEMA_VERSION,
+                    "run_id": run_id,
+                    "timestamp_utc": "2026-12-23T00:00:00Z",
+                    "device": _pc_hw().to_device_record(),
+                    "backend": {"name": "llama.cpp", "tool": "llama-completion", "version": "mock"},
+                    "model": {
+                        "repo_id": "Qwen/Qwen3-14B-GGUF",
+                        "filename": "Qwen3-14B-Q4_K_M.gguf",
+                        "architecture": "dense",
+                    },
+                    "config": {
+                        "strategy": "dense_partial_ngl",
+                        "ctx_size": 4096,
+                        "n_prompt": n_prompt,
+                        "n_gen": 32 if reps == 1 else 128,
+                        "params": {},
+                        "command": "mock",
+                    },
+                    "workload": {
+                        "prompt_id": "bench-512-v1",
+                        "warmup_runs": 1,
+                        "repetitions": reps,
+                        "timeout_s": 300,
+                        "temperature": 0.0,
+                    },
+                    "metrics": {
+                        "status": "ok",
+                        "exit_code": 0,
+                        "pp_tps_mean": pp,
+                        "tg_tps_mean": tg,
+                        "ttft_ms_mean": round(n_prompt / pp * 1000.0, 2),
+                        "peak_vram_mb": 9000.0,
+                        "peak_rss_mb": 12000.0,
+                    },
+                    "notes": notes,
+                }
+            )
+
+        short_probe = _rec(
+            "probe-128-slow",
+            n_prompt=128,
+            reps=1,
+            pp=400.0,
+            tg=20.0,
+            notes="stage=stage2_boundary; MOCKED TEST DATA",
+        )
+        full_verify = _rec(
+            "verify-512-fast",
+            n_prompt=512,
+            reps=3,
+            pp=800.0,
+            tg=38.0,
+            notes="stage=stage3_refine; MOCKED TEST DATA",
+        )
+        summary = compute_pareto_summary([short_probe, full_verify])
+        assert summary.fastest_prefill_or_ttft is not None
+        self.assertEqual(summary.fastest_prefill_or_ttft.run_id, "verify-512-fast")
+        self.assertEqual([r.run_id for r in summary.pareto_frontier], ["verify-512-fast"])
+
+        # Also test WITHOUT stage notes (raw workload difference alone must still reject short probe)
+        short_unlabeled = _rec(
+            "probe-128-unlabeled",
+            n_prompt=128,
+            reps=1,
+            pp=400.0,
+            tg=20.0,
+            notes="MOCKED TEST DATA",
+        )
+        full_unlabeled = _rec(
+            "verify-512-unlabeled",
+            n_prompt=512,
+            reps=3,
+            pp=800.0,
+            tg=38.0,
+            notes="MOCKED TEST DATA",
+        )
+        summary2 = compute_pareto_summary([short_unlabeled, full_unlabeled])
+        assert summary2.fastest_prefill_or_ttft is not None
+        self.assertEqual(summary2.fastest_prefill_or_ttft.run_id, "verify-512-unlabeled")
+        self.assertEqual([r.run_id for r in summary2.pareto_frontier], ["verify-512-unlabeled"])
+
+    def test_stage3_not_skipped_at_short_prompt_and_lowest_memory_verified(self) -> None:
+        hw = _pc_hw()
+        model = ModelSpec(
+            path_or_repo="Qwen3-32B-Q4_K_M.gguf",
+            architecture="dense",
+            model_family="qwen3",
+            n_layers=32,
+            file_size_bytes=18 * (1024**3),
+        )
+        # Set min_usable_tps=3.0 so ngl=0 (tg=3.5 tok/s, lowest VRAM=800 MiB) is usable
+        # while top-2 by decode speed are ngl=24 and ncffn=20.
+        mock_backend = SyntheticMockBackend("llama.cpp", max_dense_ngl=24, min_ncffn=20)
+        opt = AutoOptimizer(
+            hardware=hw,
+            model=model,
+            workload=WorkloadSpec(n_prompt=128, n_gen=32, warmup_runs=1, repetitions=3),
+            backends={"llama.cpp": mock_backend},
+            config=OptimizerConfig(min_usable_tps=3.0),
+        )
+        report = opt.run()
+        assert report.pareto is not None
+        assert report.pareto.fastest_prefill_or_ttft is not None
+        assert report.pareto.lowest_memory is not None
+
+        # Verify Stage 3 base verification ran with repetitions=3 (not deduplicated by probe)
+        stage3_recs = [r for r in report.records if "stage=stage3_" in r.notes]
+        self.assertGreater(len(stage3_recs), 0)
+        self.assertTrue(all(r.workload["repetitions"] == 3 for r in stage3_recs))
+
+        # Lowest memory winner must come from Stage 3 verification (lowmem-verify of cpu_only ngl=0)
+        self.assertIn("stage=stage3_", report.pareto.lowest_memory.notes)
+        self.assertEqual(report.pareto.lowest_memory.config["strategy"], "cpu_only")
+        self.assertTrue(all("stage=stage3_" in r.notes for r in report.pareto.pareto_frontier))
+
+    def test_auto_backend_routing_and_airllm_without_bnb_fallback(self) -> None:
+        gguf_backends = build_default_backends("auto", model_path_or_repo="Qwen3-14B-Q4_K_M.gguf")
+        self.assertEqual(list(gguf_backends.keys()), ["llama.cpp"])
+
+        hf_backends = build_default_backends("auto", model_path_or_repo="Qwen/Qwen3-8B")
+        self.assertEqual(list(hf_backends.keys()), ["pytorch_hf"])
+
+        # AirLLM in AutoOptimizer falls back to airllm_compression=None when bitsandbytes is absent
+        pt_no_bnb = PyTorchHFBackend(
+            lib_checker=lambda mod: (False, None) if mod == "bitsandbytes" else (True, "1.0")
+        )
+        opt = AutoOptimizer(
+            hardware=_pc_hw(),
+            model=ModelSpec(path_or_repo="Qwen/Qwen3-8B", model_family="qwen3", file_size_bytes=16 * (1024**3)),
+            workload=WorkloadSpec(),
+            backends={"pytorch_hf": pt_no_bnb},
+            config=OptimizerConfig(include_extreme=True, dry_run=True),
+        )
+        rep = opt.run()
+        air_trials = [c for c in rep.planned_configs if c.strategy == "airllm"]
+        self.assertEqual(len(air_trials), 1)
+        self.assertIsNone(air_trials[0].params["airllm_compression"])
 
 
 if __name__ == "__main__":

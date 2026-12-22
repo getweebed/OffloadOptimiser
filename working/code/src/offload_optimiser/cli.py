@@ -10,13 +10,16 @@ from typing import Sequence
 
 from offload_optimiser import __version__
 from offload_optimiser.analyzer import (
-    compute_pareto_summary,
+    analyze_grouped_records,
     create_mobile_record,
+    filter_records,
+    format_grouped_pareto_markdown,
     format_pareto_markdown,
+    grouped_pareto_to_dict,
     import_mobile_jsonl,
     load_multiple_jsonl,
 )
-from offload_optimiser.gguf_probe import probe_model
+from offload_optimiser.gguf_probe import is_gguf_model, probe_model
 from offload_optimiser.optimizer import (
     AutoOptimizer,
     OptimizerConfig,
@@ -36,11 +39,17 @@ def _cmd_profile(args: argparse.Namespace) -> int:
 
 
 def _cmd_probe_model(args: argparse.Namespace) -> int:
-    spec = probe_model(
-        args.model,
-        repo_id=args.repo_id or "",
-        compute_hash=args.sha256,
-    )
+    try:
+        spec = probe_model(
+            args.model,
+            repo_id=args.repo_id or "",
+            compute_hash=args.sha256,
+            require_exists=True,
+        )
+    except (FileNotFoundError, ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
     payload = {
         "path_or_repo": spec.path_or_repo,
         "repo_id": spec.repo_id,
@@ -64,17 +73,37 @@ def _cmd_probe_model(args: argparse.Namespace) -> int:
 
 
 def _cmd_optimize(args: argparse.Namespace) -> int:
+    if args.backend == "llama.cpp" and not is_gguf_model(args.model):
+        print(
+            f"Error: llama.cpp backend requires a .gguf model file (got {args.model!r}).",
+            file=sys.stderr,
+        )
+        return 2
+    if args.backend == "pytorch_hf" and is_gguf_model(args.model):
+        print(
+            f"Error: pytorch_hf backend requires a HuggingFace model directory or org/repo ID "
+            f"(got GGUF file {args.model!r}).",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        model = probe_model(
+            args.model,
+            repo_id=args.repo_id or "",
+            architecture=args.arch,
+            n_layers=args.n_layers,
+            n_experts=args.n_experts,
+            file_size_gb=args.file_size_gb,
+            quant=args.quant,
+            compute_hash=args.sha256,
+            require_exists=not args.dry_run,
+        )
+    except (FileNotFoundError, ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
     hardware = profile_hardware(device_id=args.device_id)
-    model = probe_model(
-        args.model,
-        repo_id=args.repo_id or "",
-        architecture=args.arch,
-        n_layers=args.n_layers,
-        n_experts=args.n_experts,
-        file_size_gb=args.file_size_gb,
-        quant=args.quant,
-        compute_hash=args.sha256,
-    )
     workload = WorkloadSpec(
         ctx_size=args.ctx_size,
         n_prompt=args.n_prompt,
@@ -95,6 +124,7 @@ def _cmd_optimize(args: argparse.Namespace) -> int:
     backends = build_default_backends(
         backend_choice=args.backend,
         llama_cli_binary=args.llama_cli,
+        model_path_or_repo=args.model,
     )
 
     if not args.dry_run:
@@ -147,18 +177,40 @@ def _cmd_optimize(args: argparse.Namespace) -> int:
 
 
 def _cmd_analyze(args: argparse.Namespace) -> int:
-    records = load_multiple_jsonl(args.files)
-    summary = compute_pareto_summary(records, min_usable_tps=args.min_usable_tps)
+    try:
+        records = load_multiple_jsonl(args.files)
+    except (FileNotFoundError, PermissionError, IsADirectoryError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+    records = filter_records(records, device=args.device, model=args.model)
+    if not records:
+        print("Error: No benchmark records matched the given file(s) and --device/--model filter.", file=sys.stderr)
+        return 2
+
+    groups = analyze_grouped_records(records, min_usable_tps=args.min_usable_tps)
     if args.format == "json":
-        print(json.dumps(summary.to_dict(), indent=2))
+        print(json.dumps(grouped_pareto_to_dict(groups), indent=2))
     else:
-        print(format_pareto_markdown(summary, records=records if args.all_runs else None))
+        print(format_grouped_pareto_markdown(groups, include_all_runs=args.all_runs))
     return 0
 
 
 def _cmd_import_mobile(args: argparse.Namespace) -> int:
     if args.from_json:
-        imported = import_mobile_jsonl(args.from_json, args.output)
+        try:
+            imported = import_mobile_jsonl(args.from_json, args.output)
+        except (
+            FileNotFoundError,
+            PermissionError,
+            IsADirectoryError,
+            OSError,
+            ValueError,
+            TypeError,
+            json.JSONDecodeError,
+        ) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
         print(f"Imported {len(imported)} validated mobile record(s) into {args.output}")
         return 0
 
@@ -166,34 +218,46 @@ def _cmd_import_mobile(args: argparse.Namespace) -> int:
         print("Error: --repo-id and --filename are required unless --from-json is given.", file=sys.stderr)
         return 2
 
-    rec = create_mobile_record(
-        device_id=args.device_id,
-        device_cpu=args.device_cpu,
-        device_gpu=args.device_gpu,
-        ram_total_mb=args.ram_mb,
-        os_version=args.os_ver,
-        power_state=args.power_state,
-        tool=args.tool,
-        tool_version=args.tool_version,
-        repo_id=args.repo_id,
-        filename=args.filename,
-        architecture=args.arch,
-        quant=args.quant,
-        file_size_bytes=args.file_size_bytes,
-        strategy=args.strategy,
-        ctx_size=args.ctx_size,
-        n_prompt=args.n_prompt,
-        n_gen=args.n_gen,
-        pp_tps=args.pp_tps,
-        tg_tps=args.tg_tps,
-        ttft_ms=args.ttft_ms,
-        load_time_s=args.load_time_s,
-        peak_rss_mb=args.peak_rss_mb,
-        status=args.status,
-        error_message=args.error_message,
-        notes=args.notes,
-    )
-    JsonlLogger(args.output).append(rec)
+    try:
+        rec = create_mobile_record(
+            device_id=args.device_id,
+            device_cpu=args.device_cpu,
+            device_gpu=args.device_gpu,
+            ram_total_mb=args.ram_mb,
+            os_version=args.os_ver,
+            power_state=args.power_state,
+            tool=args.tool,
+            tool_version=args.tool_version,
+            repo_id=args.repo_id,
+            filename=args.filename,
+            architecture=args.arch,
+            quant=args.quant,
+            file_size_bytes=args.file_size_bytes,
+            strategy=args.strategy,
+            ctx_size=args.ctx_size,
+            n_prompt=args.n_prompt,
+            n_gen=args.n_gen,
+            pp_tps=args.pp_tps,
+            tg_tps=args.tg_tps,
+            ttft_ms=args.ttft_ms,
+            load_time_s=args.load_time_s,
+            peak_rss_mb=args.peak_rss_mb,
+            status=args.status,
+            error_message=args.error_message,
+            notes=args.notes,
+        )
+        JsonlLogger(args.output).append(rec)
+    except (
+        FileNotFoundError,
+        PermissionError,
+        IsADirectoryError,
+        OSError,
+        ValueError,
+        TypeError,
+        json.JSONDecodeError,
+    ) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     print(f"Recorded mobile run {rec.run_id} -> {args.output}")
     return 0
 
@@ -229,7 +293,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="Backend adapter(s) to evaluate.",
     )
-    p_opt.add_argument("--llama-cli", default="llama-cli", help="Path to llama-cli binary.")
+    p_opt.add_argument(
+        "--llama-cli",
+        default="auto",
+        help="Path to llama.cpp binary (default: 'auto' prefers llama-completion, else llama-cli).",
+    )
     p_opt.add_argument("--output", default=None, help="Output JSONL file for crash-safe logging.")
     p_opt.add_argument("--device-id", default=None, help="Override detected device ID.")
     p_opt.add_argument("--arch", choices=("dense", "moe"), default=None, help="Override model architecture.")
@@ -259,6 +327,8 @@ def build_parser() -> argparse.ArgumentParser:
     # analyze
     p_ana = sub.add_parser("analyze", help="Compute Pareto-optimal configs from benchmark JSONL file(s).")
     p_ana.add_argument("files", nargs="+", help="One or more schema v1.0 JSONL files.")
+    p_ana.add_argument("--device", default=None, help="Filter records by device.id.")
+    p_ana.add_argument("--model", default=None, help="Filter records by model.filename or model.repo_id.")
     p_ana.add_argument("--min-usable-tps", type=float, default=5.0, help="Min tok/s for lowest-memory pick.")
     p_ana.add_argument("--format", choices=("markdown", "json"), default="markdown", help="Output format.")
     p_ana.add_argument("--all-runs", action="store_true", help="Include full run table in Markdown output.")

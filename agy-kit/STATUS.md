@@ -15,3 +15,9 @@ One line per update: `date time · agent · what`. Add lines only. Never edit or
 2026-12-22 01:51 · oo-checker · start: 004-review-code
 2026-12-22 02:01 · oo-checker · done: 004-review-code
 2026-12-22 02:02 · oo-builder · start: 003-core-cli-optimizer
+2026-12-23 01:14 · oo-builder · ready
+2026-12-23 01:15 · oo-builder · start: 003-core-cli-optimizer
+2026-12-23 01:30 · oo-builder · done: 003-core-cli-optimizer (fix round 1)
+2026-12-23 01:32 · oo-checker · ready
+2026-12-23 01:32 · oo-checker · start: 005-review-code-r2
+2026-12-23 01:33 · oo-checker · done: 005-review-code-r2 (PASS)

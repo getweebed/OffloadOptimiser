@@ -41,16 +41,104 @@ def _normalize_max_memory(raw: dict[str, str] | None) -> dict[int | str, str] | 
     return out
 
 
+def _mps_available(torch_mod: Any) -> bool:
+    backends = getattr(torch_mod, "backends", None)
+    mps_backend = getattr(backends, "mps", None) if backends is not None else None
+    if mps_backend is not None and hasattr(mps_backend, "is_available"):
+        try:
+            if mps_backend.is_available():
+                return True
+        except Exception:
+            pass
+    mps_mod = getattr(torch_mod, "mps", None)
+    if mps_mod is not None and hasattr(mps_mod, "is_available"):
+        try:
+            return bool(mps_mod.is_available())
+        except Exception:
+            return False
+    return False
+
+
 def _sync_device(torch_mod: Any) -> None:
     if torch_mod.cuda.is_available():
         torch_mod.cuda.synchronize()
-    elif hasattr(torch_mod, "mps") and torch_mod.mps.is_available():
+    elif _mps_available(torch_mod) and hasattr(torch_mod, "mps") and hasattr(torch_mod.mps, "synchronize"):
         torch_mod.mps.synchronize()
 
 
-def _build_prompt_ids(tokenizer: Any, prompt_text: str, target_tokens: int) -> Any:
-    """Create a deterministic input_ids tensor of length ~`target_tokens`."""
-    tokens = tokenizer.encode(prompt_text, add_special_tokens=True)
+def _resolve_model_input_device(torch_mod: Any, model: Any) -> Any:
+    """Determine the target device for `input_ids` across CUDA, Apple MPS, CPU, and sharded device_maps."""
+    hf_map = getattr(model, "hf_device_map", None)
+    if isinstance(hf_map, dict) and hf_map:
+        preferred_keys = ("model.embed_tokens", "transformer.wte", "embed_tokens", "")
+        candidate_devs: list[Any] = [hf_map[k] for k in preferred_keys if k in hf_map]
+        candidate_devs.extend(hf_map.values())
+        for dev in candidate_devs:
+            if dev in ("disk", "meta", None):
+                continue
+            if isinstance(dev, int):
+                return f"cuda:{dev}"
+            dev_str = str(dev)
+            if dev_str not in ("disk", "meta"):
+                return dev
+
+    if hasattr(model, "get_input_embeddings"):
+        try:
+            emb = model.get_input_embeddings()
+            weight = getattr(emb, "weight", None)
+            w_dev = getattr(weight, "device", None)
+            if w_dev is not None and getattr(w_dev, "type", str(w_dev)) != "meta":
+                return w_dev
+        except Exception:
+            pass
+
+    m_dev = getattr(model, "device", None)
+    if m_dev is not None and getattr(m_dev, "type", str(m_dev)) != "meta":
+        return m_dev
+
+    if torch_mod.cuda.is_available():
+        return "cuda:0"
+    if _mps_available(torch_mod):
+        return "mps"
+    return "cpu"
+
+
+def _build_prompt_ids(
+    tokenizer: Any,
+    prompt_text: str,
+    target_tokens: int,
+    *,
+    disable_thinking: bool = False,
+    use_chat_template: bool = False,
+) -> list[int]:
+    """Create a deterministic token ID list of length `target_tokens`.
+
+    By default (`use_chat_template=False`), raw `tokenizer.encode()` is used so chat
+    templates and Qwen3 `<think>` blocks are bypassed (matching `llama-completion -no-cnv`).
+    When `use_chat_template=True`, `enable_thinking=not disable_thinking` is forwarded
+    to `tokenizer.apply_chat_template()` when supported.
+    """
+    tokens: list[int] | None = None
+    if use_chat_template and hasattr(tokenizer, "apply_chat_template"):
+        messages = [{"role": "user", "content": prompt_text}]
+        try:
+            rendered = tokenizer.apply_chat_template(
+                messages,
+                tokenize=True,
+                add_generation_prompt=True,
+                enable_thinking=not disable_thinking,
+            )
+            tokens = list(rendered)
+        except TypeError:
+            rendered = tokenizer.apply_chat_template(
+                messages,
+                tokenize=True,
+                add_generation_prompt=True,
+            )
+            tokens = list(rendered)
+
+    if tokens is None:
+        tokens = list(tokenizer.encode(prompt_text, add_special_tokens=True))
     if not tokens:
         tokens = [1]
     body = tokens[1:] if len(tokens) > 1 else tokens
@@ -162,9 +250,19 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
     n_gen = int(payload.get("n_gen", 128))
     warmup_runs = max(0, int(payload.get("warmup_runs", 1)))
     repetitions = max(1, int(payload.get("repetitions", 3)))
+    disable_thinking = bool(payload.get("disable_thinking", False))
+    use_chat_template = bool(payload.get("use_chat_template", False))
+    if disable_thinking and not use_chat_template:
+        notes.append("raw prompt completion (chat template & thinking bypassed)")
 
-    token_ids = _build_prompt_ids(tokenizer, str(payload.get("prompt_text", "Hello")), n_prompt)
-    exec_device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    token_ids = _build_prompt_ids(
+        tokenizer,
+        str(payload.get("prompt_text", "Hello")),
+        n_prompt,
+        disable_thinking=disable_thinking,
+        use_chat_template=use_chat_template,
+    )
+    exec_device = _resolve_model_input_device(torch, model)
     input_ids = torch.tensor([token_ids], dtype=torch.long, device=exec_device)
     attention_mask = torch.ones_like(input_ids)
 
@@ -251,10 +349,21 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Isolated PyTorch/HF offload trial worker")
-    parser.add_argument("--config", required=True, help="Path to JSON trial payload")
+    src = parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("--config", help="Path to JSON trial payload file")
+    src.add_argument("--payload-json", help="Inline JSON trial payload string")
     args = parser.parse_args(argv)
 
-    payload = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    try:
+        if args.payload_json is not None:
+            payload = json.loads(args.payload_json)
+        else:
+            payload = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        err_res = {"status": "error", "error_message": f"Failed to load worker payload: {exc}"}
+        print(f"{RESULT_MARKER}{json.dumps(err_res)}", flush=True)
+        return 1
+
     result = execute_payload(payload)
     print(f"{RESULT_MARKER}{json.dumps(result)}", flush=True)
     return 0 if result.get("status") == "ok" else 1

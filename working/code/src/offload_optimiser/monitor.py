@@ -102,7 +102,7 @@ def _read_ps_rss_mb(pid: int) -> float | None:
         if not val:
             return None
         kb = int(val.splitlines()[0].strip())
-        return round(kb / 1024.0, 2)
+        return round(kb / 1024.0, 2) if kb > 0 else None
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return None
 

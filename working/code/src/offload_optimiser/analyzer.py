@@ -90,6 +90,32 @@ class ParetoSummary:
         }
 
 
+def _is_probe_record(record: BenchmarkRecord) -> bool:
+    """Return True if `record` is a short Stage 1 or Stage 2 optimizer probe."""
+    notes = record.notes or ""
+    return "stage=stage1_" in notes or "stage=stage2_" in notes
+
+
+def _select_ranking_pool(ok_records: list[BenchmarkRecord]) -> list[BenchmarkRecord]:
+    """Prefer full verification runs over short Stage 1/2 probes so TTFT & Pareto fronts aren't skewed."""
+    if not ok_records:
+        return []
+
+    non_probes = [r for r in ok_records if not _is_probe_record(r)]
+    pool = non_probes if non_probes else list(ok_records)
+
+    prompts = [int(r.config.get("n_prompt") or 0) for r in pool]
+    max_prompt = max(prompts, default=0)
+    if max_prompt > 0 and any(0 < p < max_prompt for p in prompts):
+        pool = [r for r in pool if int(r.config.get("n_prompt") or 0) == max_prompt]
+
+    multi_rep = [r for r in pool if int(r.workload.get("repetitions") or 1) > 1]
+    if multi_rep and len(multi_rep) < len(pool):
+        pool = multi_rep
+
+    return pool
+
+
 def compute_pareto_summary(
     records: list[BenchmarkRecord],
     min_usable_tps: float = 5.0,
@@ -103,8 +129,10 @@ def compute_pareto_summary(
         if st == "ok":
             ok_records.append(rec)
 
+    ranking_pool = _select_ranking_pool(ok_records)
+
     fastest_decode: BenchmarkRecord | None = None
-    with_tg = [r for r in ok_records if r.metrics.get("tg_tps_mean") is not None]
+    with_tg = [r for r in ranking_pool if r.metrics.get("tg_tps_mean") is not None]
     if with_tg:
         fastest_decode = max(
             with_tg,
@@ -115,7 +143,7 @@ def compute_pareto_summary(
         )
 
     fastest_ttft: BenchmarkRecord | None = None
-    with_ttft = [r for r in ok_records if r.metrics.get("ttft_ms_mean") is not None]
+    with_ttft = [r for r in ranking_pool if r.metrics.get("ttft_ms_mean") is not None]
     if with_ttft:
         fastest_ttft = min(
             with_ttft,
@@ -125,12 +153,12 @@ def compute_pareto_summary(
             ),
         )
     else:
-        with_pp = [r for r in ok_records if r.metrics.get("pp_tps_mean") is not None]
+        with_pp = [r for r in ranking_pool if r.metrics.get("pp_tps_mean") is not None]
         if with_pp:
             fastest_ttft = max(with_pp, key=lambda r: float(r.metrics["pp_tps_mean"]))
 
     lowest_memory: BenchmarkRecord | None = None
-    with_mem = [r for r in ok_records if effective_memory_mb(r) is not None]
+    with_mem = [r for r in ranking_pool if effective_memory_mb(r) is not None]
     if with_mem:
         usable = [
             r
@@ -148,8 +176,8 @@ def compute_pareto_summary(
         )
 
     frontier: list[BenchmarkRecord] = []
-    for cand in ok_records:
-        if not any(_dominates(other, cand) for other in ok_records if other is not cand):
+    for cand in ranking_pool:
+        if not any(_dominates(other, cand) for other in ranking_pool if other is not cand):
             frontier.append(cand)
     frontier.sort(
         key=lambda r: float(r.metrics.get("tg_tps_mean") or 0.0),
@@ -166,6 +194,163 @@ def compute_pareto_summary(
         lowest_memory=lowest_memory,
         pareto_frontier=frontier,
     )
+
+
+@dataclass
+class TargetParetoGroup:
+    """Per-`(device.id, model.filename)` partitioned Pareto analysis."""
+
+    device_id: str
+    model_filename: str
+    records: list[BenchmarkRecord]
+    summary: ParetoSummary
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "device_id": self.device_id,
+            "model_filename": self.model_filename,
+            "summary": self.summary.to_dict(),
+        }
+
+
+def filter_records(
+    records: list[BenchmarkRecord],
+    *,
+    device: str | None = None,
+    model: str | None = None,
+) -> list[BenchmarkRecord]:
+    """Filter records by `device.id` and/or `model.filename` / `model.repo_id`."""
+    filtered = list(records)
+    if device:
+        needle = device.strip().lower()
+        exact = [r for r in filtered if str(r.device.get("id", "")).lower() == needle]
+        filtered = exact if exact else [r for r in filtered if needle in str(r.device.get("id", "")).lower()]
+    if model:
+        needle = model.strip().lower()
+        exact = [
+            r
+            for r in filtered
+            if needle in (
+                str(r.model.get("filename", "")).lower(),
+                str(r.model.get("repo_id", "")).lower(),
+            )
+        ]
+        filtered = (
+            exact
+            if exact
+            else [
+                r
+                for r in filtered
+                if needle in str(r.model.get("filename", "")).lower()
+                or needle in str(r.model.get("repo_id", "")).lower()
+            ]
+        )
+    return filtered
+
+
+def partition_records_by_target(
+    records: list[BenchmarkRecord],
+) -> list[tuple[tuple[str, str], list[BenchmarkRecord]]]:
+    """Group records in insertion order by `(device.id, model.filename)`."""
+    buckets: dict[tuple[str, str], list[BenchmarkRecord]] = {}
+    for rec in records:
+        dev_id = str(rec.device.get("id") or "unknown-device")
+        mod_name = str(rec.model.get("filename") or rec.model.get("repo_id") or "unknown-model")
+        key = (dev_id, mod_name)
+        buckets.setdefault(key, []).append(rec)
+    return list(buckets.items())
+
+
+def analyze_grouped_records(
+    records: list[BenchmarkRecord],
+    *,
+    min_usable_tps: float = 5.0,
+) -> list[TargetParetoGroup]:
+    """Partition records by `(device.id, model.filename)` and compute independent Pareto summaries."""
+    groups: list[TargetParetoGroup] = []
+    for (dev_id, mod_name), bucket in partition_records_by_target(records):
+        groups.append(
+            TargetParetoGroup(
+                device_id=dev_id,
+                model_filename=mod_name,
+                records=bucket,
+                summary=compute_pareto_summary(bucket, min_usable_tps=min_usable_tps),
+            )
+        )
+    return groups
+
+
+def grouped_pareto_to_dict(groups: list[TargetParetoGroup]) -> dict[str, Any]:
+    """Serialize grouped Pareto summaries to JSON-friendly dict without mixing targets."""
+    if len(groups) == 1:
+        base = groups[0].summary.to_dict()
+        base["device_id"] = groups[0].device_id
+        base["model_filename"] = groups[0].model_filename
+        base["partitioned_by_device_and_model"] = False
+        base["group_count"] = 1
+        base["groups"] = [groups[0].to_dict()]
+        return base
+
+    total_runs = sum(g.summary.total_runs for g in groups)
+    ok_runs = sum(g.summary.ok_runs for g in groups)
+    failed_runs = sum(g.summary.failed_runs for g in groups)
+    status_counts: dict[str, int] = {}
+    for g in groups:
+        for st, cnt in g.summary.status_counts.items():
+            status_counts[st] = status_counts.get(st, 0) + cnt
+
+    return {
+        "partitioned_by_device_and_model": True,
+        "group_count": len(groups),
+        "total_runs": total_runs,
+        "ok_runs": ok_runs,
+        "failed_runs": failed_runs,
+        "status_counts": status_counts,
+        "groups": [g.to_dict() for g in groups],
+    }
+
+
+def format_grouped_pareto_markdown(
+    groups: list[TargetParetoGroup],
+    *,
+    include_all_runs: bool = False,
+) -> str:
+    """Format one or more `(device.id, model.filename)` Pareto groups as Markdown."""
+    if len(groups) == 1:
+        g = groups[0]
+        body = format_pareto_markdown(
+            g.summary,
+            records=g.records if include_all_runs else None,
+        )
+        return body.replace(
+            "# OffloadOptimiser Analysis Report\n",
+            f"# OffloadOptimiser Analysis Report\n\n- **Target:** `{g.device_id}` · `{g.model_filename}`",
+            1,
+        )
+
+    total_runs = sum(g.summary.total_runs for g in groups)
+    ok_runs = sum(g.summary.ok_runs for g in groups)
+    lines = [
+        "# OffloadOptimiser Multi-Target Analysis Report",
+        "",
+        f"- **Targets partitioned:** {len(groups)} `(device.id, model.filename)` pairs ({total_runs} total runs, {ok_runs} ok)",
+    ]
+    for g in groups:
+        sub_md = format_pareto_markdown(
+            g.summary,
+            records=g.records if include_all_runs else None,
+        )
+        # Demote top-level `# OffloadOptimiser Analysis Report` inside each group section
+        sub_lines = sub_md.splitlines()
+        if sub_lines and sub_lines[0].startswith("# "):
+            sub_lines = sub_lines[1:]
+        demoted = [
+            f"#{ln}" if ln.startswith("## ") else ln
+            for ln in sub_lines
+        ]
+        lines.extend(["", "---", "", f"## Target: `{g.device_id}` · `{g.model_filename}`"])
+        lines.extend(demoted)
+    return "\n".join(lines)
 
 
 def format_pareto_markdown(

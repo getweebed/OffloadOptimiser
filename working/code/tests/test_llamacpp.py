@@ -13,6 +13,7 @@ from offload_optimiser.backends.llamacpp import (
     parse_llama_bench_jsonl,
     parse_llama_cli_perf,
     parse_llamacpp_help,
+    resolve_llamacpp_binary,
 )
 from offload_optimiser.monitor import MonitorSnapshot
 from offload_optimiser.schema import GPUInfo, HardwareProfile, ModelSpec, TrialConfig, WorkloadSpec
@@ -291,6 +292,95 @@ class TestLlamaCppAdapter(unittest.TestCase):
         self.assertEqual(classify_failure(137, "", "")[0], "oom_ram")
         self.assertEqual(classify_failure(1, "", "error: invalid argument: --foo")[0], "unsupported_flag")
         self.assertEqual(classify_failure(None, "", "", timed_out=True)[0], "timeout")
+
+    def test_auto_prefers_llama_completion_and_no_cnv(self) -> None:
+        # Both binaries available -> prefer llama-completion
+        self.assertEqual(
+            resolve_llamacpp_binary(
+                "auto",
+                which_fn=lambda b: f"/usr/sbin/{b}" if b in ("llama-completion", "llama-cli") else None,
+            ),
+            "llama-completion",
+        )
+        # Only llama-cli available -> fallback cleanly to llama-cli
+        self.assertEqual(
+            resolve_llamacpp_binary(
+                "auto",
+                which_fn=lambda b: "/usr/sbin/llama-cli" if b == "llama-cli" else None,
+            ),
+            "llama-cli",
+        )
+
+        # llama-completion supports BOTH -no-cnv and -st; must prefer -no-cnv for raw prompt parity
+        completion_help = MASTER_HELP + "\n-cnv, --conversation, -no-cnv, --no-conversation\n"
+        caps = parse_llamacpp_help(completion_help, binary="/usr/sbin/llama-completion", version="1.2.0-dev")
+        self.assertTrue(caps.supports_no_conversation)
+        self.assertTrue(caps.supports_single_turn)
+
+        model = ModelSpec(
+            path_or_repo="/models/Qwen3-14B-Q4_K_M.gguf",
+            architecture="dense",
+            model_family="qwen3",
+            n_layers=40,
+        )
+        cfg = TrialConfig(backend="llama.cpp", strategy="dense_partial_ngl", params={"n_gpu_layers": 20})
+        cmd = build_llama_cli_command(caps, model, cfg, WorkloadSpec())
+        self.assertIn("-no-cnv", cmd)
+        self.assertNotIn("-st", cmd)
+        self.assertIn("--reasoning", cmd)
+
+        # Explicit chat_mode=True uses -st and --reasoning off
+        cfg_chat = TrialConfig(
+            backend="llama.cpp",
+            strategy="dense_partial_ngl",
+            params={"n_gpu_layers": 20, "chat_mode": True},
+        )
+        cmd_chat = build_llama_cli_command(caps, model, cfg_chat, WorkloadSpec())
+        self.assertIn("-st", cmd_chat)
+        self.assertNotIn("-no-cnv", cmd_chat)
+        self.assertEqual(cmd_chat[cmd_chat.index("--reasoning") + 1], "off")
+
+    def test_modern_summary_derives_fallback_ttft_with_note(self) -> None:
+        parsed = parse_llama_cli_perf(MODERN_SUMMARY_OUTPUT, n_prompt_hint=512)
+        expected_ttft = round((512.0 / 512.4) * 1000.0 + (1000.0 / 41.8), 2)
+        self.assertTrue(parsed.ttft_estimated)
+        self.assertAlmostEqual(parsed.ttft_ms or 0.0, expected_ttft, places=2)
+
+        caps = parse_llamacpp_help(MASTER_HELP, binary="/usr/sbin/llama-cli")
+        model = ModelSpec(path_or_repo="/models/qwen.gguf", n_layers=32, model_family="qwen3")
+        cfg = TrialConfig(
+            backend="llama.cpp",
+            strategy="dense_partial_ngl",
+            params={"n_gpu_layers": 20},
+            n_prompt=512,
+            n_gen=128,
+        )
+
+        def modern_runner(cmd: list[str], **_kwargs: object) -> SubprocessRunResult:
+            return SubprocessRunResult(
+                exit_code=0,
+                stdout=MODERN_SUMMARY_OUTPUT,
+                stderr="",
+                timed_out=False,
+                elapsed_s=3.5,
+                monitor=MonitorSnapshot(peak_vram_mb=8000.0, peak_rss_mb=10000.0),
+            )
+
+        backend = LlamaCppBackend(capabilities=caps, runner=modern_runner)
+        outcome = backend.run_trial(model, cfg, WorkloadSpec(warmup_runs=0, repetitions=2), _mock_hw())
+        self.assertEqual(outcome.metrics.status, "ok")
+        self.assertIsNotNone(outcome.metrics.ttft_ms_mean)
+        self.assertAlmostEqual(outcome.metrics.ttft_ms_mean or 0.0, expected_ttft, places=2)
+        self.assertIn("ttft_ms derived from summary rates", outcome.notes)
+
+    def test_validate_config_rejects_non_gguf_model(self) -> None:
+        caps = parse_llamacpp_help(MASTER_HELP)
+        backend = LlamaCppBackend(capabilities=caps)
+        hf_model = ModelSpec(path_or_repo="Qwen/Qwen3-8B", filename="Qwen3-8B")
+        cfg = TrialConfig(backend="llama.cpp", strategy="dense_partial_ngl", params={"n_gpu_layers": 10})
+        ok, reason = backend.validate_config(hf_model, cfg, _mock_hw())
+        self.assertFalse(ok)
+        self.assertIn(".gguf", reason or "")
 
 
 if __name__ == "__main__":

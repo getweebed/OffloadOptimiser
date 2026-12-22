@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import json
+from pathlib import Path
 import re
 import shlex
 import shutil
@@ -18,6 +19,7 @@ from offload_optimiser.backends.base import (
     run_isolated_subprocess,
     summarize_samples,
 )
+from offload_optimiser.gguf_probe import is_gguf_model
 from offload_optimiser.schema import (
     HardwareProfile,
     ModelSpec,
@@ -134,12 +136,25 @@ def parse_llamacpp_help(
     )
 
 
+def resolve_llamacpp_binary(
+    binary: str = "auto",
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> str:
+    """Resolve `auto` to `llama-completion` when available, else `llama-cli`."""
+    if binary in ("", "auto"):
+        if which_fn("llama-completion"):
+            return "llama-completion"
+        return "llama-cli"
+    return binary
+
+
 def probe_llamacpp_capabilities(
-    binary: str = "llama-cli",
+    binary: str = "auto",
     help_text_override: str | None = None,
     version_override: str | None = None,
 ) -> LlamaCppCapabilities:
     """Run `<binary> --help` and `<binary> --version` to detect supported flags."""
+    binary = resolve_llamacpp_binary(binary)
     if help_text_override is not None:
         return parse_llamacpp_help(
             help_text_override,
@@ -184,7 +199,7 @@ def probe_llamacpp_capabilities(
 
 @dataclass
 class ParsedLlamaTiming:
-    """Timing metrics extracted from a single `llama-cli` invocation."""
+    """Timing metrics extracted from a single `llama-completion` / `llama-cli` invocation."""
 
     load_time_s: float | None = None
     pp_tps: float | None = None
@@ -192,9 +207,14 @@ class ParsedLlamaTiming:
     ttft_ms: float | None = None
     prompt_tokens: int | None = None
     eval_tokens: int | None = None
+    ttft_estimated: bool = False
 
 
-def parse_llama_cli_perf(output_text: str) -> ParsedLlamaTiming:
+def parse_llama_cli_perf(
+    output_text: str,
+    *,
+    n_prompt_hint: int | None = None,
+) -> ParsedLlamaTiming:
     """Parse `llama_perf_context_print` and/or modern `[ Prompt: X t/s | Generation: Y t/s ]` lines."""
     res = ParsedLlamaTiming()
 
@@ -245,6 +265,14 @@ def parse_llama_cli_perf(output_text: str) -> ParsedLlamaTiming:
                 res.pp_tps = round(float(m_modern.group(1)), 3)
             if res.tg_tps is None:
                 res.tg_tps = round(float(m_modern.group(2)), 3)
+
+    # Fallback TTFT derivation when modern summary output is used without llama_perf_context_print
+    if res.ttft_ms is None and res.pp_tps and res.pp_tps > 0 and n_prompt_hint and n_prompt_hint > 0:
+        est_ms = (float(n_prompt_hint) / res.pp_tps) * 1000.0
+        if res.tg_tps and res.tg_tps > 0:
+            est_ms += 1000.0 / res.tg_tps
+        res.ttft_ms = round(est_ms, 2)
+        res.ttft_estimated = True
 
     return res
 
@@ -472,6 +500,11 @@ def build_llama_cli_command(
     cmd.extend(["-n", str(n_gen)])
     cmd.extend(["--temp", f"{workload.temperature:.2f}", "--top-k", "1", "-s", str(workload.seed)])
 
+    # Prefer raw prompt completion (-no-cnv on llama-completion / legacy llama-cli) for
+    # deterministic prefill parity with PyTorch/HF; fall back to -st when chat mode is used.
+    use_chat_mode = bool(params.get("chat_mode", False))
+    use_no_cnv = caps.supports_no_conversation and not use_chat_mode
+
     # Finding 4: prevent Qwen3 hybrid thinking mode from skewing TTFT across backends
     reasoning = params.get("reasoning")
     if reasoning is None and model.model_family == "qwen3":
@@ -487,10 +520,10 @@ def build_llama_cli_command(
         cmd.append("--simple-io")
     if caps.supports_no_display_prompt:
         cmd.append("--no-display-prompt")
-    if caps.supports_single_turn:
-        cmd.append("-st")
-    elif caps.supports_no_conversation:
+    if use_no_cnv:
         cmd.append("-no-cnv")
+    elif caps.supports_single_turn:
+        cmd.append("-st")
 
     prompt_tokens = min(64, config.n_prompt) if is_warmup else config.n_prompt
     prompt_str = _make_prompt_for_length(workload.prompt_text, prompt_tokens)
@@ -564,17 +597,24 @@ SubprocessRunner = Callable[..., SubprocessRunResult]
 
 
 class LlamaCppBackend(BackendAdapter):
-    """Offload adapter driving `llama-cli` (with live VRAM/RSS monitoring)."""
+    """Offload adapter driving `llama-completion` / `llama-cli` (with live VRAM/RSS monitoring)."""
 
     name = "llama.cpp"
 
     def __init__(
         self,
-        binary: str = "llama-cli",
+        binary: str = "auto",
         capabilities: LlamaCppCapabilities | None = None,
         runner: SubprocessRunner = run_isolated_subprocess,
+        which_fn: Callable[[str], str | None] = shutil.which,
     ) -> None:
-        self.binary = binary
+        self._requested_binary = binary
+        self._which_fn = which_fn
+        self.binary = (
+            capabilities.binary
+            if capabilities is not None and binary == "auto"
+            else resolve_llamacpp_binary(binary, which_fn=which_fn)
+        )
         self._capabilities = capabilities
         self._runner = runner
 
@@ -587,17 +627,20 @@ class LlamaCppBackend(BackendAdapter):
     def is_available(self) -> tuple[bool, str]:
         if self._capabilities is not None:
             return True, f"{self._capabilities.binary} ({self._capabilities.version})"
-        resolved = shutil.which(self.binary)
+        resolved = self._which_fn(self.binary)
         if not resolved:
+            if self._requested_binary in ("", "auto"):
+                return False, "Neither 'llama-completion' nor 'llama-cli' was found in PATH"
             return False, f"{self.binary!r} not found in PATH"
         caps = self.capabilities
         return True, f"{caps.binary} ({caps.version})"
 
     def get_backend_info(self) -> dict[str, Any]:
         caps = self.capabilities
+        tool_name = Path(caps.binary).name or "llama-cli"
         return {
             "name": self.name,
-            "tool": "llama-cli",
+            "tool": tool_name,
             "version": caps.version,
             "extra_libs": {
                 "supports_load_mode": caps.supports_load_mode,
@@ -607,6 +650,7 @@ class LlamaCppBackend(BackendAdapter):
                 "supports_moe_cache_fit": caps.supports_moe_cache_fit,
                 "supports_n_cpu_ffn": caps.supports_n_cpu_ffn,
                 "supports_reasoning": caps.supports_reasoning,
+                "supports_no_conversation": caps.supports_no_conversation,
             },
         }
 
@@ -616,6 +660,11 @@ class LlamaCppBackend(BackendAdapter):
         config: TrialConfig,
         hardware: HardwareProfile,
     ) -> tuple[bool, str | None]:
+        if not is_gguf_model(model.path_or_repo) and not is_gguf_model(model.filename):
+            return (
+                False,
+                f"llama.cpp backend requires a .gguf model file (got {model.path_or_repo!r})",
+            )
         params = config.params
         ctk = params.get("cache_type_k")
         ctv = params.get("cache_type_v")
@@ -706,6 +755,7 @@ class LlamaCppBackend(BackendAdapter):
         disk_read: float | None = None
 
         reps = max(1, workload.repetitions)
+        any_ttft_estimated = False
         for rep_idx in range(reps):
             res = self._runner(
                 cmd,
@@ -738,7 +788,10 @@ class LlamaCppBackend(BackendAdapter):
                     ),
                 )
 
-            parsed = parse_llama_cli_perf(f"{res.stdout}\n{res.stderr}")
+            parsed = parse_llama_cli_perf(
+                f"{res.stdout}\n{res.stderr}",
+                n_prompt_hint=config.n_prompt,
+            )
             if parsed.load_time_s is not None:
                 load_times.append(parsed.load_time_s)
             if parsed.pp_tps is not None:
@@ -747,6 +800,8 @@ class LlamaCppBackend(BackendAdapter):
                 tg_samples.append(parsed.tg_tps)
             if parsed.ttft_ms is not None:
                 ttft_samples.append(parsed.ttft_ms)
+            if parsed.ttft_estimated:
+                any_ttft_estimated = True
 
         pp_mean, pp_std = summarize_samples(pp_samples)
         tg_mean, tg_std = summarize_samples(tg_samples)
@@ -761,13 +816,20 @@ class LlamaCppBackend(BackendAdapter):
                 metrics=TrialMetrics(
                     status="error",
                     exit_code=0,
-                    error_message="llama-cli exited 0 but no performance timing lines were found in output",
+                    error_message="llama.cpp exited 0 but no performance timing lines were found in output",
                     peak_vram_mb=peak_vram,
                     peak_vram_process_mb=peak_vram_proc,
                     peak_rss_mb=peak_rss,
                     swap_used_delta_mb=swap_delta,
                     disk_read_mb=disk_read,
                 ),
+            )
+
+        notes = ""
+        if any_ttft_estimated:
+            notes = (
+                "ttft_ms derived from summary rates (n_prompt/pp_tps*1000 + 1000/tg_tps) "
+                "because llama_perf_context_print was absent"
             )
 
         return TrialOutcome(
@@ -793,6 +855,7 @@ class LlamaCppBackend(BackendAdapter):
                 swap_used_delta_mb=swap_delta,
                 disk_read_mb=disk_read,
             ),
+            notes=notes,
         )
 
 

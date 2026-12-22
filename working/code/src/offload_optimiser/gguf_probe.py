@@ -318,6 +318,13 @@ def is_hf_repo_id(path_or_repo: str) -> bool:
     return bool(_HF_REPO_ID_RE.match(s))
 
 
+def detect_model_format(path_or_repo: str) -> str:
+    """Classify a model reference as `'gguf'` or `'hf'`."""
+    if is_gguf_model(path_or_repo):
+        return "gguf"
+    return "hf"
+
+
 def probe_model(
     path_or_repo: str,
     *,

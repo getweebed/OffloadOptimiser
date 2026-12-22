@@ -8,8 +8,11 @@ import tempfile
 import unittest
 
 from offload_optimiser.analyzer import (
+    analyze_grouped_records,
     compute_pareto_summary,
     create_mobile_record,
+    filter_records,
+    format_grouped_pareto_markdown,
     format_pareto_markdown,
     import_mobile_jsonl,
 )
@@ -198,6 +201,47 @@ class TestAnalyzerAndSchema(unittest.TestCase):
             self.assertEqual(imported[0].metrics["status"], "jetsam_kill")
             loaded = load_jsonl_records(out)
             self.assertEqual(len(loaded), 1)
+
+    def test_grouped_partition_and_filter_isolates_phone_from_pc(self) -> None:
+        pc_rec = _mock_record(
+            "pc-14b",
+            "dense_partial_ngl",
+            tg=28.0,
+            pp=420.0,
+            ttft=1200.0,
+            vram=9200.0,
+            rss=14000.0,
+        )
+        phone_rec = create_mobile_record(
+            device_id="iphone-15",
+            tool="pocketpal-ai",
+            repo_id="Qwen/Qwen3-1.7B-GGUF",
+            filename="Qwen3-1.7B-Q4_K_M.gguf",
+            tg_tps=18.0,
+            pp_tps=140.0,
+            ttft_ms=3600.0,
+            peak_rss_mb=1850.0,
+            notes="MOCKED TEST RECORD",
+        )
+
+        groups = analyze_grouped_records([pc_rec, phone_rec], min_usable_tps=5.0)
+        self.assertEqual(len(groups), 2)
+        pc_group = next(g for g in groups if g.device_id == "linux-rtx5070")
+        phone_group = next(g for g in groups if g.device_id == "iphone-15")
+        assert pc_group.summary.lowest_memory is not None
+        assert phone_group.summary.lowest_memory is not None
+        self.assertEqual(pc_group.summary.lowest_memory.run_id, "pc-14b")
+        self.assertEqual(phone_group.summary.lowest_memory.run_id, phone_rec.run_id)
+
+        only_pc = filter_records([pc_rec, phone_rec], device="rtx5070")
+        self.assertEqual([r.run_id for r in only_pc], ["pc-14b"])
+        only_1_7b = filter_records([pc_rec, phone_rec], model="1.7B")
+        self.assertEqual([r.run_id for r in only_1_7b], [phone_rec.run_id])
+
+        md = format_grouped_pareto_markdown(groups, include_all_runs=True)
+        self.assertIn("Multi-Target Analysis Report", md)
+        self.assertIn("linux-rtx5070", md)
+        self.assertIn("iphone-15", md)
 
 
 if __name__ == "__main__":

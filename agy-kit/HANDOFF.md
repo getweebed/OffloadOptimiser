@@ -1,6 +1,6 @@
 # Handoff
 
-**Lead tab:** `oo-lead` (Herdr address `t2n`) · **Updated:** `2026-12-22`
+**Lead tab:** `oo-lead` (Herdr address `t2n`) · **Updated:** `2026-12-23`
 *(New lead session? Check `hc ls`, update the lead tab/address above if it changed, and read Where we are + Next.)*
 
 ## Where we are
@@ -8,22 +8,16 @@
 - **Phase 2 (Offload Research):** PASSED & committed (`21b8a76`):
   - `working/research/offload-taxonomy-v1.md` (`87892af7...`)
   - `working/research/benchmark-plan-v1.md` (`c0902f6a...`)
-- **Phase 3 (Core CLI, profiler, backends & optimizer — `working/code/`):**
-  - Initial build completed by `oo-builder` (`003-core-cli-optimizer.result.md`, 35/35 unit tests passing, live `profile` verified on RTX 5070 PC with `/usr/sbin/llama-cli` & `/usr/sbin/llama-completion` build 13368).
-  - Reviewed by `oo-checker` (`004-review-code.result.md`): **Verdict: FAIL** with 5 Must-fix items + 3 Should-fix/Small items.
-  - **Paused mid-Fix Round 1** (user asked to pause to preserve usage quota):
-    - Fix Round 1 checklist is already appended to `agy-kit/tasks/003-core-cli-optimizer.md`.
-    - `oo-builder` was stopped (`hc kill oo-builder`) mid-turn; `oo-researcher` (`t2v`) and `oo-checker` (`t2x`) are idle.
-    - Background `kit-wait` task was cancelled.
-    - Note: `working/code/` may have partial Fix Round 1 edits from `oo-builder` before it was stopped — when resuming, run tests/inspect `working/code/` and have `oo-builder` complete all Fix Round 1 checkboxes in `003-core-cli-optimizer.md`.
+- **Phase 3 (Core CLI, profiler, backends & optimizer — `working/code/`):** **PASSED** (awaiting user OK to commit):
+  - `003-core-cli-optimizer` (initial build + Fix Round 1 by `oo-builder`, 52/52 unit tests passing including `psutil=None`).
+  - `005-review-code-r2` (`oo-checker`): **Verdict: PASS** — all 8 findings from `004-review-code.result.md` verified fixed with zero regressions (`pyproject.toml` `0f9fade3...`, `cli.py` `81771d6a...`).
+- Running agent tabs: `oo-builder` (idle, Neon High), `oo-checker` (idle). `oo-researcher` stopped.
 - Background tasks to restart: none.
-- Uncommitted files: `working/code/`, `agy-kit/tasks/003-*`, `agy-kit/tasks/004-*`, `agy-kit/HANDOFF.md`, `agy-kit/STATUS.md`.
+- Uncommitted files: `working/code/` (Fix Round 1), `agy-kit/tasks/003-core-cli-optimizer.result.md`, `agy-kit/tasks/005-review-code-r2.md`, `agy-kit/tasks/005-review-code-r2.result.md`, `agy-kit/HANDOFF.md`, `agy-kit/STATUS.md`.
 
 ## Next
-1. Restart `oo-builder` (`agy-kit/bin/kit-start oo-builder`) and remind user to set `/model` to Neon (High) if needed.
-2. Dispatch Fix Round 1 of `003-core-cli-optimizer` (`agy-kit/bin/kit-task oo-builder 003-core-cli-optimizer`) to finish all 5 Must-fix + 3 Should-fix/Small items from `004-review-code.result.md` and run the full test suite.
-3. Re-run `oo-checker` (`005-review-code-r2`) until `PASS`.
-4. Commit Phase 3 (with user OK), then start **Phase 4 (real hardware benchmarks)** on RTX 5070 PC, 8 GB MacBook, and iPhone 15.
+1. Get user OK to commit Phase 3 (plus optional per-role `--model` pinning in `kit-start` + `roles.json` if user wants it).
+2. Start **Phase 4 (real hardware benchmarks)** on RTX 5070 PC, 8 GB MacBook, and iPhone 15 (check MacBook exact specs + set up Python 3.11/3.12 venv for PyTorch/HF on Linux PC alongside `llama-completion`).
 
 ## Open problems
 - Confirm exact MacBook model/chip (user noted 8 GB RAM, M2 TBC) before Phase 4 MacBook runs.

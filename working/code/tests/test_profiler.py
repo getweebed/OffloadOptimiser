@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import importlib.metadata
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from offload_optimiser.profiler import (
+    CLI_TOOLS,
+    detect_python_libs,
     format_profile_table,
     parse_macos_sysctl,
     parse_nvidia_smi_output,
@@ -147,11 +152,41 @@ class TestHardwareProfiler(unittest.TestCase):
         self.assertIn("CPU-only fallback", format_profile_table(prof))
 
     def test_live_profile_smoke(self) -> None:
+        self.assertIn("llama-completion", CLI_TOOLS)
         prof = profile_hardware()
         self.assertGreater(prof.ram_total_mb, 0)
         self.assertGreater(prof.cpu_threads, 0)
+        self.assertIn("llama-completion", prof.tools)
         rec = prof.to_device_record()
         self.assertEqual(rec["id"], prof.device_id)
+
+    def test_detect_python_libs_only_maps_pynvml_for_pynvml(self) -> None:
+        # Regression test for Finding 8: a module missing dist-info must NOT inherit pynvml's version
+        def fake_find_spec(name: str):
+            if name in ("torch", "pynvml", "mlx_lm"):
+                return SimpleNamespace(origin=f"/fake/{name}.py")
+            return None
+
+        def fake_version(dist_name: str) -> str:
+            if dist_name == "nvidia-ml-py":
+                return "12.560.30"
+            if dist_name == "mlx-lm":
+                return "0.21.1"
+            raise importlib.metadata.PackageNotFoundError(dist_name)
+
+        with (
+            patch("importlib.util.find_spec", side_effect=fake_find_spec),
+            patch("importlib.metadata.version", side_effect=fake_version),
+        ):
+            libs = detect_python_libs()
+
+        self.assertTrue(libs["torch"].available)
+        self.assertEqual(libs["torch"].version, "installed")
+        self.assertNotEqual(libs["torch"].version, "12.560.30")
+        self.assertTrue(libs["pynvml"].available)
+        self.assertEqual(libs["pynvml"].version, "12.560.30")
+        self.assertTrue(libs["mlx_lm"].available)
+        self.assertEqual(libs["mlx_lm"].version, "0.21.1")
 
 
 if __name__ == "__main__":

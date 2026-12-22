@@ -6,10 +6,11 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from offload_optimiser.analyzer import ParetoSummary, compute_pareto_summary
+from offload_optimiser.analyzer import ParetoSummary, compute_pareto_summary, effective_memory_mb
 from offload_optimiser.backends.base import BackendAdapter, TrialOutcome
 from offload_optimiser.backends.llamacpp import LlamaCppBackend
 from offload_optimiser.backends.pytorch_hf import PyTorchHFBackend
+from offload_optimiser.gguf_probe import is_gguf_model
 from offload_optimiser.schema import (
     SCHEMA_VERSION,
     BenchmarkRecord,
@@ -222,6 +223,8 @@ class AutoOptimizer:
             outcome.backend_info.get("name", outcome.config.backend),
             outcome.config.label or outcome.config.strategy,
         )
+        stage_note = f"stage={outcome.config.stage}"
+        combined_notes = f"{stage_note}; {outcome.notes}" if outcome.notes else stage_note
         return BenchmarkRecord(
             schema_version=SCHEMA_VERSION,
             run_id=run_id,
@@ -240,7 +243,7 @@ class AutoOptimizer:
             },
             workload=workload.to_workload_record(),
             metrics=outcome.metrics.to_dict(),
-            notes=outcome.notes or f"stage={outcome.config.stage}",
+            notes=combined_notes,
         )
 
     def _run_or_plan(
@@ -252,7 +255,11 @@ class AutoOptimizer:
         if self.cfg.dry_run:
             return None
 
-        sig = trial.signature()
+        phase = "verify" if trial.stage.startswith("stage3") else "probe"
+        sig = (
+            f"{phase}:"
+            f"{trial.signature(warmup_runs=workload.warmup_runs, repetitions=workload.repetitions)}"
+        )
         if sig in self._seen_signatures:
             return self._seen_signatures[sig]
 
@@ -273,6 +280,29 @@ class AutoOptimizer:
 
     def _is_ok(self, rec: BenchmarkRecord | None) -> bool:
         return bool(rec and rec.metrics.get("status") == "ok")
+
+    def _pick_lowest_memory_candidate(
+        self,
+        ok_cands: list[tuple[TrialConfig, BenchmarkRecord]],
+    ) -> TrialConfig | None:
+        """Select the lowest-memory usable Stage 1/2 candidate so it is also verified in Stage 3."""
+        with_mem = [(cfg, rec) for cfg, rec in ok_cands if effective_memory_mb(rec) is not None]
+        if not with_mem:
+            return None
+        usable = [
+            (cfg, rec)
+            for cfg, rec in with_mem
+            if float(rec.metrics.get("tg_tps_mean") or 0.0) >= self.cfg.min_usable_tps
+        ]
+        pool = usable if usable else with_mem
+        best_cfg, _ = min(
+            pool,
+            key=lambda pair: (
+                float(effective_memory_mb(pair[1]) or 1e12),
+                -float(pair[1].metrics.get("tg_tps_mean") or 0.0),
+            ),
+        )
+        return best_cfg
 
     def _default_threads(self) -> int:
         return max(1, self.hardware.cpu_cores_physical)
@@ -362,30 +392,51 @@ class AutoOptimizer:
             self._stage3_llamacpp_refine(rep_trial, caps, feasibility, verify_wl)
             return [rep_trial]
 
-        ok_cands = [
+        ok_cands: list[tuple[TrialConfig, BenchmarkRecord]] = [
             (cfg, rec)
             for cfg, rec in candidates
             if rec is not None and rec.metrics.get("status") == "ok"
         ]
         ok_cands.sort(
-            key=lambda pair: float(pair[1].metrics.get("tg_tps_mean") or 0.0),  # type: ignore[union-attr]
+            key=lambda pair: float(pair[1].metrics.get("tg_tps_mean") or 0.0),
             reverse=True,
         )
+
+        def _llama_key(c: TrialConfig) -> str:
+            return (
+                f"{c.strategy}:{c.params.get('n_gpu_layers')}:"
+                f"{c.params.get('n_cpu_moe')}:{c.params.get('n_cpu_ffn')}:"
+                f"{c.params.get('moe_cache_mib')}"
+            )
+
         top2: list[TrialConfig] = []
         seen_strat_keys: set[str] = set()
         for cfg, _ in ok_cands:
-            key = f"{cfg.strategy}:{cfg.params.get('n_gpu_layers')}:{cfg.params.get('n_cpu_moe')}:{cfg.params.get('n_cpu_ffn')}"
+            key = _llama_key(cfg)
             if key not in seen_strat_keys:
                 seen_strat_keys.add(key)
                 top2.append(cfg)
             if len(top2) >= 2:
                 break
 
-        # --- Stage 3: Coordinate refinement on top-2 only ---
+        # --- Stage 3: Coordinate refinement on top-2 + verification of lowest-memory usable baseline ---
         for idx, base_cfg in enumerate(top2):
             self._stage3_llamacpp_refine(
                 base_cfg, caps, feasibility, verify_wl, candidate_rank=idx + 1
             )
+
+        low_mem_cfg = self._pick_lowest_memory_candidate(ok_cands)
+        if low_mem_cfg is not None and _llama_key(low_mem_cfg) not in seen_strat_keys:
+            t_low = self._make_trial(
+                "llama.cpp",
+                low_mem_cfg.strategy,
+                dict(low_mem_cfg.params),
+                "stage3_verify",
+                "lowmem-verify",
+                verify_wl,
+            )
+            self._run_or_plan(t_low, verify_wl)
+
         return top2
 
     def _stage2_llamacpp_dense(
@@ -853,11 +904,16 @@ class AutoOptimizer:
             )
             # Finding 2: AirLLM is Linux-only (never enabled on macOS / Qwen3)
             if self.hardware.os_name == "linux":
+                has_bnb = True
+                if isinstance(adapter, PyTorchHFBackend):
+                    has_bnb, _ = adapter._lib_checker("bitsandbytes")
+                air_comp: str | None = "4bit" if has_bnb else None
+                air_label = "airllm-4bit" if air_comp == "4bit" else "airllm-uncompressed"
                 strategies.append(
                     (
                         "airllm",
-                        {"mode": "airllm", "airllm_compression": "4bit", "airllm_prefetching": True},
-                        "airllm-4bit",
+                        {"mode": "airllm", "airllm_compression": air_comp, "airllm_prefetching": True},
+                        air_label,
                     )
                 )
 
@@ -903,16 +959,17 @@ class AutoOptimizer:
                     self._run_or_plan(t_kv, verify_wl)
             return []
 
-        ok_cands = [
+        ok_cands: list[tuple[TrialConfig, BenchmarkRecord]] = [
             (cfg, rec)
             for cfg, rec in candidates
             if rec is not None and rec.metrics.get("status") == "ok"
         ]
         ok_cands.sort(
-            key=lambda pair: float(pair[1].metrics.get("tg_tps_mean") or 0.0),  # type: ignore[union-attr]
+            key=lambda pair: float(pair[1].metrics.get("tg_tps_mean") or 0.0),
             reverse=True,
         )
         top2 = [cfg for cfg, _ in ok_cands[:2]]
+        verified_strats = {c.strategy for c in top2}
         for rank, base_cfg in enumerate(top2, start=1):
             t_ver = self._make_trial(
                 "pytorch_hf",
@@ -935,13 +992,31 @@ class AutoOptimizer:
                         verify_wl,
                     )
                     self._run_or_plan(t_kv, verify_wl)
+
+        low_mem_cfg = self._pick_lowest_memory_candidate(ok_cands)
+        if low_mem_cfg is not None and low_mem_cfg.strategy not in verified_strats:
+            t_low = self._make_trial(
+                "pytorch_hf",
+                low_mem_cfg.strategy,
+                dict(low_mem_cfg.params),
+                "stage3_verify",
+                "lowmem-verify",
+                verify_wl,
+            )
+            self._run_or_plan(t_low, verify_wl)
+
         return top2
 
     def run(self) -> OptimizationReport:
         """Execute Stages 0–4 (or Stage 0 + plan generation if `dry_run=True`)."""
         feasibility = assess_feasibility(self.hardware, self.model, self.workload, self.cfg)
+        model_is_gguf = is_gguf_model(self.model.path_or_repo) or is_gguf_model(self.model.filename)
 
         for name, adapter in self.backends.items():
+            if name == "llama.cpp" and not model_is_gguf:
+                continue
+            if name == "pytorch_hf" and model_is_gguf:
+                continue
             if not self.cfg.dry_run:
                 avail, _ = adapter.is_available()
                 if not avail:
@@ -968,10 +1043,18 @@ class AutoOptimizer:
 
 def build_default_backends(
     backend_choice: str = "auto",
-    llama_cli_binary: str = "llama-cli",
+    llama_cli_binary: str = "auto",
+    model_path_or_repo: str | None = None,
 ) -> dict[str, BackendAdapter]:
-    """Instantiate requested backend adapters."""
+    """Instantiate requested backend adapters, routing `auto` by model format (.gguf vs HF)."""
     selected: dict[str, BackendAdapter] = {}
+    if backend_choice == "auto" and model_path_or_repo is not None:
+        if is_gguf_model(model_path_or_repo):
+            selected["llama.cpp"] = LlamaCppBackend(binary=llama_cli_binary)
+        else:
+            selected["pytorch_hf"] = PyTorchHFBackend()
+        return selected
+
     if backend_choice in ("auto", "llama.cpp", "llamacpp"):
         selected["llama.cpp"] = LlamaCppBackend(binary=llama_cli_binary)
     if backend_choice in ("auto", "pytorch_hf", "pytorch", "hf"):

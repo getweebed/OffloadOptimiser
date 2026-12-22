@@ -494,16 +494,16 @@ def format_profile_table(profile: HardwareProfile) -> str:
     for name, info in profile.tools.items():
         if info.available:
             ver = f" ({info.version})" if info.version else ""
-            lines.append(f"  [OK] {name:<14} {info.path}{ver}")
+            lines.append(f"  [OK] {name:<17} {info.path}{ver}")
         else:
-            lines.append(f"  [--] {name:<14} not found")
+            lines.append(f"  [--] {name:<17} not found")
 
     lines.append("")
     lines.append("Python Libraries:")
     for name, info in profile.python_libs.items():
         if info.available:
-            lines.append(f"  [OK] {name:<14} {info.version}")
+            lines.append(f"  [OK] {name:<17} {info.version}")
         else:
-            lines.append(f"  [--] {name:<14} not installed")
+            lines.append(f"  [--] {name:<17} not installed")
 
     return "\n".join(lines)
