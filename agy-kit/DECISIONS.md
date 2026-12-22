@@ -11,3 +11,4 @@ Every decision that shapes the project, newest last. **Decided by** is one of:
 | 2026-12-22 | Target benchmark hardware: real runs on Linux PC (Ryzen 7 7800X3D, RTX 5070 12 GB, 32 GB RAM), MacBook (8 GB RAM, M2 TBC), and iPhone 15. | user |
 | 2026-12-22 | Team & prefix: prefix `oo-` with 3 roles (`oo-researcher`, `oo-builder`, `oo-checker`); model split: lead Neon (Medium), `oo-researcher` Helium (High), `oo-builder` Neon (High), `oo-checker` Carbon (Medium). | lead proposed, user approved |
 | 2026-12-22 | Plan approved (`agy-kit/PLAN.md`), including `working/` layout (`research/`, `code/`, `benchmarks/`, `report/`), checker standards, and team tools (`search_web`, `jina`, read-only `reddit`, `youtube-transcript`). | lead proposed, user approved |
+| 2026-12-23 | Pin per-role models in `.agents/roles.json` + `agy-kit/bin/kit-start` (`--model`), and change `oo-checker` from Gemini Carbon (Medium) to Gemini Neon (High). | lead proposed, user approved |

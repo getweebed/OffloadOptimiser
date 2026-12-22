@@ -29,6 +29,11 @@
   "checkers": [
     "oo-checker"
   ],
+  "models": {
+    "oo-researcher": "gemini-helium-high",
+    "oo-builder": "gemini-4-neon-high",
+    "oo-checker": "gemini-4-neon-high"
+  },
   "agent_tools": [
     "mcp_jina_*",
     "mcp_reddit_get_*",

@@ -34,9 +34,15 @@ case "$(term_info "$role")" in
   *) die "a terminal named '$role' is running in ANOTHER project. Herdr names are shared; stop that one or rename this role." ;;
 esac
 
+model_args=()
+if [ -f .agents/roles.json ]; then
+  model=$(python3 -c 'import json,sys; print(json.load(open(".agents/roles.json", encoding="utf-8")).get("models",{}).get(sys.argv[1],""))' "$role" 2>/dev/null)
+  [ -n "$model" ] && model_args=(--model "$model")
+fi
+
 before=$(status_count)
 prompt="You are $role. Read AGENTS.md, agy-kit/HANDOFF.md, your role file (.agents/agents/$role.md), and sections 1, 3, 4, and 6 of agy-kit/WORKFLOW.md. Add a 'ready' line to agy-kit/STATUS.md using the shell command in your role file, then wait for a task from the lead."
-hc run --bg --name "$role" --cwd "$PROJECT" --outlive-parent env AGENT_ROLE="$role" agy --agent "$role" -i "$prompt" >/dev/null \
+hc run --bg --name "$role" --cwd "$PROJECT" --outlive-parent env AGENT_ROLE="$role" agy --agent "$role" "${model_args[@]}" -i "$prompt" >/dev/null \
   || die "hc couldn't start $role."
 
 for _ in $(seq 1 24); do

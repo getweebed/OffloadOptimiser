@@ -30,11 +30,11 @@ Build **OffloadOptimiser**, a portfolio showcase tool for local AI optimization 
 ## 3. The team
 Project prefix: `oo` (every role except the lead starts with `oo-`, also `"prefix"` in `.agents/roles.json`).
 
-**Agreed model split** (set per tab via `/model` if needed):
+**Agreed model split** (pinned per role in `.agents/roles.json` for `kit-start`):
 - `lead`: Gemini Neon (Medium)
 - `oo-researcher`: Gemini Helium (High)
 - `oo-builder`: Gemini Neon (High)
-- `oo-checker`: Gemini Carbon (Medium)
+- `oo-checker`: Gemini Neon (High)
 
 | Role | Does | May change (also in `.agents/roles.json`) |
 |---|---|---|
