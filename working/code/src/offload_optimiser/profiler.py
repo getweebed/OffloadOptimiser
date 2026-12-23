@@ -157,6 +157,37 @@ def parse_proc_cpuinfo(text: str) -> tuple[str, int, int]:
     return model_name or "Unknown CPU", physical, max(1, logical)
 
 
+def parse_macos_swapusage(text: str) -> tuple[int, int]:
+    """Parse `sysctl -n vm.swapusage` into `(swap_total_mb, swap_used_mb)` integers."""
+    unit_to_mb = {
+        "B": 1.0 / (1024.0 * 1024.0),
+        "K": 1.0 / 1024.0,
+        "M": 1.0,
+        "G": 1024.0,
+        "T": 1024.0 * 1024.0,
+    }
+
+    def _extract_mb(label: str) -> int:
+        m = re.search(rf"\b{label}\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*([BKMGT])", text, re.IGNORECASE)
+        if not m:
+            return 0
+        val = float(m.group(1))
+        unit = m.group(2).upper()
+        return int(round(val * unit_to_mb.get(unit, 1.0)))
+
+    return _extract_mb("total"), _extract_mb("used")
+
+
+def parse_macos_pmset_batt(text: str) -> str:
+    """Parse `pmset -g batt` output into `'ac'`, `'battery'`, or `'unknown'`."""
+    low = text.lower()
+    if "ac power" in low:
+        return "ac"
+    if "battery power" in low:
+        return "battery"
+    return "unknown"
+
+
 def parse_macos_sysctl(values: dict[str, str], vm_stat_text: str = "") -> dict[str, object]:
     """Parse macOS sysctl key/value strings + optional `vm_stat` output."""
     cpu_brand = values.get("machdep.cpu.brand_string", "").strip() or "Apple Silicon"
@@ -171,7 +202,7 @@ def parse_macos_sysctl(values: dict[str, str], vm_stat_text: str = "") -> dict[s
         page_size = int(page_match.group(1)) if page_match else 16384
         pages: dict[str, int] = {}
         for line in vm_stat_text.splitlines():
-            m = re.match(r"^([^:]+):\s+(\d+)\.", line.strip())
+            m = re.match(r"^([^:]+):\s+(\d+)\.?", line.strip())
             if m:
                 pages[m.group(1).strip().lower()] = int(m.group(2))
         avail_pages = (
@@ -182,6 +213,8 @@ def parse_macos_sysctl(values: dict[str, str], vm_stat_text: str = "") -> dict[s
         )
         if avail_pages > 0:
             ram_available_mb = min(ram_total_mb, (avail_pages * page_size) // (1024 * 1024))
+
+    swap_total_mb, swap_used_mb = parse_macos_swapusage(values.get("vm.swapusage", ""))
 
     is_apple_silicon = "apple" in cpu_brand.lower() or values.get("hw.optional.arm64", "0") == "1"
     gpus: list[GPUInfo] = []
@@ -210,6 +243,8 @@ def parse_macos_sysctl(values: dict[str, str], vm_stat_text: str = "") -> dict[s
         "cpu_threads": logical,
         "ram_total_mb": ram_total_mb,
         "ram_available_mb": ram_available_mb,
+        "swap_total_mb": swap_total_mb,
+        "swap_used_mb": swap_used_mb,
         "gpus": gpus,
     }
 
@@ -314,8 +349,10 @@ def _detect_linux_power_state() -> str:
 def _build_device_id(os_name: str, gpus: list[GPUInfo], ram_total_mb: int) -> str:
     host = re.sub(r"[^a-z0-9]+", "-", socket.gethostname().lower()).strip("-") or "host"
     if gpus:
-        gpu_slug = re.sub(r"[^a-z0-9]+", "", gpus[0].name.lower())
-        # Keep concise recognizable slug (e.g. rtx5070 or applem2)
+        # Strip parenthetical annotations such as "(Unified Metal GPU)" before building slug
+        clean_name = re.sub(r"\([^)]*\)", "", gpus[0].name).strip()
+        gpu_slug = re.sub(r"[^a-z0-9]+", "", clean_name.lower())
+        # Keep concise recognizable slug (e.g. rtx5070 or m2 / m2pro)
         m = re.search(r"(rtx\d+\w*|gtx\d+\w*|rx\d+\w*|m\d+\w*)", gpu_slug)
         tag = m.group(1) if m else gpu_slug[:12]
         return f"{os_name}-{tag}"
@@ -332,6 +369,7 @@ def profile_hardware(
     proc_cpuinfo_text: str | None = None,
     macos_sysctl: dict[str, str] | None = None,
     macos_vm_stat: str | None = None,
+    macos_pmset_batt: str | None = None,
 ) -> HardwareProfile:
     """Profile the current (or mocked) machine's CPU, RAM, GPU, disk, and inference tools."""
     sys_name = (os_override or platform.system()).lower()
@@ -386,6 +424,7 @@ def profile_hardware(
                 "hw.optional.arm64",
                 "kern.osproductversion",
                 "iogpu.wired_limit_mb",
+                "vm.swapusage",
             ]
             sysctl_vals: dict[str, str] = {}
             for key in keys:
@@ -406,9 +445,17 @@ def profile_hardware(
         cpu_threads = int(parsed["cpu_threads"])
         ram_total_mb = int(parsed["ram_total_mb"])
         ram_available_mb = int(parsed["ram_available_mb"])
+        swap_total_mb = int(parsed["swap_total_mb"])
+        swap_used_mb = int(parsed["swap_used_mb"])
         gpus = list(parsed["gpus"])  # type: ignore[arg-type]
         if sysctl_vals.get("kern.osproductversion"):
             os_version = f"macOS {sysctl_vals['kern.osproductversion']}"
+
+        batt_text = macos_pmset_batt
+        if batt_text is None:
+            rc, out, _ = run_cmd(["pmset", "-g", "batt"])
+            batt_text = out if rc == 0 else ""
+        power_state = parse_macos_pmset_batt(batt_text)
 
     # Probe NVIDIA GPUs on Linux/Windows (or if explicitly present)
     if os_name != "darwin":

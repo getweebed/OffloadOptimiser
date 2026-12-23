@@ -571,6 +571,92 @@ class TestAutoOptimizer(unittest.TestCase):
         self.assertGreater(len(cache_sizes), 0)
         self.assertLessEqual(max(cache_sizes), 1700)
 
+    def test_macos_8gb_unified_memory_moe_does_not_overalloca_moe_cache(self) -> None:
+        mac_hw = HardwareProfile(
+            device_id="macbook-m2-8gb",
+            os_name="darwin",
+            os_version="macOS 27.3",
+            arch="arm64",
+            cpu_model="Apple M2",
+            cpu_cores_physical=8,
+            cpu_threads=8,
+            ram_total_mb=8192,
+            ram_available_mb=5200,
+            gpus=[
+                GPUInfo(
+                    "Apple M2 (Unified Metal GPU)",
+                    "apple",
+                    8192,
+                    5200,
+                    2992,
+                    "27.3",
+                    unified_memory=True,
+                )
+            ],
+        )
+        olmoe = ModelSpec(
+            path_or_repo="OLMoE-1B-7B-0125-Instruct-Q4_K_M.gguf",
+            architecture="moe",
+            model_family="olmoe",
+            n_layers=16,
+            n_experts=64,
+            file_size_bytes=int(4.2 * (1024**3)),
+        )
+
+        # Dry-run: 5200 available - 4300 weights - 1750 unified margin = 0 -> no moe_cache_mib
+        opt_dry = AutoOptimizer(
+            hardware=mac_hw,
+            model=olmoe,
+            workload=WorkloadSpec(repetitions=1),
+            backends={"llama.cpp": SyntheticMockBackend("llama.cpp")},
+            config=OptimizerConfig(unified_safety_margin_mb=1750, dry_run=True),
+        )
+        dry_rep = opt_dry.run()
+        self.assertFalse(any(c.strategy == "moe_cpu_gpu_cache" for c in dry_rep.planned_configs))
+
+        # Live run: -cmoe peak_rss_mb=4350 MiB leaves < 512 MiB under 1750 MiB unified safety margin
+        class MacUnifiedMoEBackend(SyntheticMockBackend):
+            def run_trial(self, m, cfg, wl, h):
+                out = super().run_trial(m, cfg, wl, h)
+                if out.metrics.status == "ok":
+                    out.metrics.peak_vram_mb = None
+                    out.metrics.peak_vram_process_mb = None
+                    out.metrics.peak_rss_mb = 4350.0
+                return out
+
+        mock_mac = MacUnifiedMoEBackend("llama.cpp", min_ncmoe=8)
+        opt_live = AutoOptimizer(
+            hardware=mac_hw,
+            model=olmoe,
+            workload=WorkloadSpec(repetitions=1),
+            backends={"llama.cpp": mock_mac},
+            config=OptimizerConfig(unified_safety_margin_mb=1750),
+        )
+        opt_live.run()
+        self.assertFalse(any(c.strategy == "moe_cpu_gpu_cache" for c in mock_mac.calls))
+
+        # Live run when RSS monitoring returns None: must fall back to model file_size_bytes
+        # (~4300 MiB) rather than 0.0 so --moe-cache-mib still does not over-allocate.
+        class MacUnifiedNoRssMoEBackend(SyntheticMockBackend):
+            def run_trial(self, m, cfg, wl, h):
+                out = super().run_trial(m, cfg, wl, h)
+                if out.metrics.status == "ok":
+                    out.metrics.peak_vram_mb = None
+                    out.metrics.peak_vram_process_mb = None
+                    out.metrics.peak_rss_mb = None
+                return out
+
+        mock_mac_norss = MacUnifiedNoRssMoEBackend("llama.cpp", min_ncmoe=8)
+        opt_live_norss = AutoOptimizer(
+            hardware=mac_hw,
+            model=olmoe,
+            workload=WorkloadSpec(repetitions=1),
+            backends={"llama.cpp": mock_mac_norss},
+            config=OptimizerConfig(unified_safety_margin_mb=1750),
+        )
+        opt_live_norss.run()
+        self.assertFalse(any(c.strategy == "moe_cpu_gpu_cache" for c in mock_mac_norss.calls))
+
 
 if __name__ == "__main__":
     unittest.main()

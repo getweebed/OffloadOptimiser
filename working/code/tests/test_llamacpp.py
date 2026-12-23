@@ -12,6 +12,7 @@ from offload_optimiser.backends.llamacpp import (
     build_llama_cli_command,
     parse_llama_bench_jsonl,
     parse_llama_cli_perf,
+    parse_llama_metal_working_set_mb,
     parse_llamacpp_help,
     resolve_llamacpp_binary,
 )
@@ -381,6 +382,57 @@ class TestLlamaCppAdapter(unittest.TestCase):
         ok, reason = backend.validate_config(hf_model, cfg, _mock_hw())
         self.assertFalse(ok)
         self.assertIn(".gguf", reason or "")
+
+    def test_macos_metal_working_set_and_oom_classification(self) -> None:
+        metal_stderr = (
+            "ggml_metal_device_init: GPU name:   Apple M2\n"
+            "ggml_metal_device_init: recommendedMaxWorkingSetSize  =  5726.63 MB\n"
+            + CLASSIC_PERF_OUTPUT
+        )
+        self.assertAlmostEqual(parse_llama_metal_working_set_mb(metal_stderr) or 0.0, 5726.63, places=2)
+
+        # Verify Metal buffer allocation error classifies as oom_vram (enabling monotonic pruning)
+        st, _ = classify_failure(
+            1,
+            "",
+            "ggml_backend_metal_buffer_type_alloc_buffer: error: failed to allocate buffer of size 5120 MB",
+        )
+        self.assertEqual(st, "oom_vram")
+
+        # Verify Apple Silicon unified memory disables nvidia-smi monitoring & logs Metal working set
+        mac_hw = HardwareProfile(
+            device_id="macbook-m2-8gb",
+            os_name="darwin",
+            os_version="macOS 27.3",
+            arch="arm64",
+            cpu_model="Apple M2",
+            cpu_cores_physical=8,
+            cpu_threads=8,
+            ram_total_mb=8192,
+            ram_available_mb=5000,
+            gpus=[GPUInfo("Apple M2 (Unified Metal GPU)", "apple", 8192, 5000, 3192, "27.3", unified_memory=True)],
+        )
+        observed_monitor_gpu: list[bool] = []
+
+        def mac_runner(cmd: list[str], **kwargs: object) -> SubprocessRunResult:
+            observed_monitor_gpu.append(bool(kwargs.get("monitor_gpu")))
+            return SubprocessRunResult(
+                exit_code=0,
+                stdout="",
+                stderr=metal_stderr,
+                timed_out=False,
+                elapsed_s=2.0,
+                monitor=MonitorSnapshot(peak_rss_mb=3200.0, swap_used_delta_mb=0.0),
+            )
+
+        caps = parse_llamacpp_help(MASTER_HELP, binary="/opt/homebrew/bin/llama-completion")
+        backend = LlamaCppBackend(capabilities=caps, runner=mac_runner)
+        model = ModelSpec(path_or_repo="/models/Qwen3-4B-Q4_K_M.gguf", n_layers=36, model_family="qwen3")
+        cfg = TrialConfig(backend="llama.cpp", strategy="dense_full_gpu", params={"n_gpu_layers": "all"})
+        outcome = backend.run_trial(model, cfg, WorkloadSpec(warmup_runs=1, repetitions=1), mac_hw)
+        self.assertEqual(outcome.metrics.status, "ok")
+        self.assertEqual(observed_monitor_gpu, [False, False])
+        self.assertIn("metal_recommended_max_working_set_mb=5726.63", outcome.notes)
 
 
 if __name__ == "__main__":

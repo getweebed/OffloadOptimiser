@@ -277,6 +277,22 @@ def parse_llama_cli_perf(
     return res
 
 
+def parse_llama_metal_working_set_mb(output_text: str) -> float | None:
+    """Extract Apple Silicon Metal `recommendedMaxWorkingSetSize` in MiB from llama.cpp logs."""
+    m = re.search(
+        r"recommendedMaxWorkingSetSize\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*(MiB|MB|GiB|GB)",
+        output_text,
+        re.IGNORECASE,
+    )
+    if not m:
+        return None
+    val = float(m.group(1))
+    unit = m.group(2).lower()
+    if unit in ("gib", "gb"):
+        val *= 1024.0
+    return round(val, 2)
+
+
 def parse_llama_bench_jsonl(stdout: str) -> dict[str, Any]:
     """Parse `llama-bench -o jsonl` output into prefill/decode stats."""
     pp_samples: list[float] = []
@@ -756,6 +772,7 @@ class LlamaCppBackend(BackendAdapter):
 
         reps = max(1, workload.repetitions)
         any_ttft_estimated = False
+        metal_working_set_mb: float | None = None
         for rep_idx in range(reps):
             res = self._runner(
                 cmd,
@@ -788,8 +805,11 @@ class LlamaCppBackend(BackendAdapter):
                     ),
                 )
 
+            combined_out = f"{res.stdout}\n{res.stderr}"
+            if metal_working_set_mb is None:
+                metal_working_set_mb = parse_llama_metal_working_set_mb(combined_out)
             parsed = parse_llama_cli_perf(
-                f"{res.stdout}\n{res.stderr}",
+                combined_out,
                 n_prompt_hint=config.n_prompt,
             )
             if parsed.load_time_s is not None:
@@ -825,12 +845,15 @@ class LlamaCppBackend(BackendAdapter):
                 ),
             )
 
-        notes = ""
+        note_parts: list[str] = []
+        if metal_working_set_mb is not None:
+            note_parts.append(f"metal_recommended_max_working_set_mb={metal_working_set_mb:.2f}")
         if any_ttft_estimated:
-            notes = (
+            note_parts.append(
                 "ttft_ms derived from summary rates (n_prompt/pp_tps*1000 + 1000/tg_tps) "
                 "because llama_perf_context_print was absent"
             )
+        notes = "; ".join(note_parts)
 
         return TrialOutcome(
             config=config,

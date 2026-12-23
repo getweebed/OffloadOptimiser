@@ -199,7 +199,7 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
 def _cmd_import_mobile(args: argparse.Namespace) -> int:
     if args.from_json:
         try:
-            imported = import_mobile_jsonl(args.from_json, args.output)
+            imported = import_mobile_jsonl(args.from_json, args.output, replace=args.replace)
         except (
             FileNotFoundError,
             PermissionError,
@@ -211,7 +211,8 @@ def _cmd_import_mobile(args: argparse.Namespace) -> int:
         ) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
-        print(f"Imported {len(imported)} validated mobile record(s) into {args.output}")
+        mode_str = "Replaced" if args.replace else "Imported"
+        print(f"{mode_str} {len(imported)} validated mobile record(s) into {args.output}")
         return 0
 
     if not args.repo_id or not args.filename:
@@ -246,7 +247,11 @@ def _cmd_import_mobile(args: argparse.Namespace) -> int:
             error_message=args.error_message,
             notes=args.notes,
         )
-        JsonlLogger(args.output).append(rec)
+        logger = JsonlLogger(args.output)
+        if args.replace:
+            logger.write_all_atomic([rec])
+        else:
+            logger.append(rec)
     except (
         FileNotFoundError,
         PermissionError,
@@ -258,7 +263,10 @@ def _cmd_import_mobile(args: argparse.Namespace) -> int:
     ) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
-    print(f"Recorded mobile run {rec.run_id} -> {args.output}")
+    if args.replace:
+        print(f"Replaced {args.output} with mobile run {rec.run_id}")
+    else:
+        print(f"Recorded mobile run {rec.run_id} -> {args.output}")
     return 0
 
 
@@ -338,6 +346,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_mob = sub.add_parser("import-mobile", help="Import manual mobile/iPhone benchmark results into JSONL.")
     p_mob.add_argument("--output", required=True, help="Destination JSONL file.")
     p_mob.add_argument("--from-json", default=None, help="Import one or more entries from a JSON/JSONL file.")
+    p_mob.add_argument(
+        "--replace",
+        action="store_true",
+        help="Atomically overwrite destination JSONL instead of appending (prevents duplicates on re-import).",
+    )
     p_mob.add_argument("--device-id", default="iphone-15")
     p_mob.add_argument("--device-cpu", default="Apple A16 Bionic")
     p_mob.add_argument("--device-gpu", default="Apple A16 5-core GPU")

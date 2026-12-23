@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 
@@ -82,6 +83,41 @@ def _read_linux_proc_disk_read_mb(pid: int) -> float | None:
             except ValueError:
                 return None
     return None
+
+
+def _parse_macos_swapusage_used_mb(text: str) -> float | None:
+    """Parse `used = <val><unit>` from macOS `sysctl -n vm.swapusage` into MiB."""
+    m = re.search(r"\bused\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*([BKMGT])", text, re.IGNORECASE)
+    if not m:
+        return None
+    val = float(m.group(1))
+    unit_to_mb = {
+        "B": 1.0 / (1024.0 * 1024.0),
+        "K": 1.0 / 1024.0,
+        "M": 1.0,
+        "G": 1024.0,
+        "T": 1024.0 * 1024.0,
+    }
+    return round(val * unit_to_mb.get(m.group(2).upper(), 1.0), 2)
+
+
+def _read_macos_swap_used_mb() -> float | None:
+    """Zero-dependency macOS swap fallback using `sysctl -n vm.swapusage`."""
+    if sys.platform != "darwin" or not shutil.which("sysctl"):
+        return None
+    try:
+        proc = subprocess.run(
+            ["sysctl", "-n", "vm.swapusage"],
+            capture_output=True,
+            text=True,
+            timeout=1.0,
+            check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return None
+        return _parse_macos_swapusage_used_mb(proc.stdout)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
 
 
 def _read_ps_rss_mb(pid: int) -> float | None:
@@ -192,7 +228,10 @@ class ProcessMonitor:
                 return round(self._psutil.swap_memory().used / (1024.0 * 1024.0), 2)
             except Exception:
                 pass
-        return _read_linux_swap_used_mb()
+        linux_swap = _read_linux_swap_used_mb()
+        if linux_swap is not None:
+            return linux_swap
+        return _read_macos_swap_used_mb()
 
     def _collect_tree_pids_and_rss(self) -> tuple[set[int], float | None, float | None]:
         pids: set[int] = {self.pid}

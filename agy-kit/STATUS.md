@@ -26,3 +26,13 @@ One line per update: `date time · agent · what`. Add lines only. Never edit or
 2026-12-23 03:23 · oo-checker · ready
 2026-12-23 03:23 · oo-checker · start: review task 007 (Linux benchmarks)
 2026-12-23 03:27 · oo-checker · done: review task 007 (PASS - Linux PC benchmarks & live code fixes)
+2026-12-23 23:29 · oo-builder · ready
+2026-12-23 23:30 · oo-builder · start: 008-phase4-macbook-iphone-kit
+2026-12-23 23:38 · oo-builder · done: 008-phase4-macbook-iphone-kit
+2026-12-23 23:40 · oo-checker · ready
+2026-12-23 23:41 · oo-checker · start: review 009-review-macbook-iphone-kit
+2026-12-23 23:46 · oo-checker · done: 009-review-macbook-iphone-kit (FAIL: 1 Must fix, 2 Should fix, 2 Small)
+2026-12-23 23:47 · oo-builder · start: 008-phase4-macbook-iphone-kit
+2026-12-23 23:49 · oo-builder · done: 008-phase4-macbook-iphone-kit (Fix Round 1)
+2026-12-23 23:50 · oo-checker · start: 010-review-macbook-iphone-kit-r2
+2026-12-23 23:52 · oo-checker · done: 010-review-macbook-iphone-kit-r2 (PASS)

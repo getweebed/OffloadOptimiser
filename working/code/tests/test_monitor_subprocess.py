@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from offload_optimiser.backends.base import run_isolated_subprocess
-from offload_optimiser.monitor import ProcessMonitor
+from offload_optimiser.monitor import ProcessMonitor, _parse_macos_swapusage_used_mb
 
 
 class TestSubprocessAndMonitor(unittest.TestCase):
@@ -58,6 +58,30 @@ class TestSubprocessAndMonitor(unittest.TestCase):
         self.assertIn("ps_ok 8388608", res.stdout)
         self.assertIsNotNone(res.monitor.peak_rss_mb)
         self.assertGreater(res.monitor.peak_rss_mb or 0.0, 2.0)
+
+    def test_macos_swapusage_parser_and_fallback(self) -> None:
+        self.assertAlmostEqual(
+            _parse_macos_swapusage_used_mb("total = 2048.00M  used = 512.25M  free = 1535.75M") or 0.0,
+            512.25,
+            places=2,
+        )
+        self.assertAlmostEqual(
+            _parse_macos_swapusage_used_mb("total = 4.00G  used = 1.50G  free = 2.50G") or 0.0,
+            1536.0,
+            places=2,
+        )
+        self.assertIsNone(_parse_macos_swapusage_used_mb(""))
+
+        with (
+            patch.object(ProcessMonitor, "_try_import_psutil", return_value=None),
+            patch("offload_optimiser.monitor._read_linux_swap_used_mb", return_value=None),
+            patch("offload_optimiser.monitor._read_macos_swap_used_mb", side_effect=[200.0, 640.5]),
+        ):
+            mon = ProcessMonitor(pid=1, enable_gpu=False)
+            mon._baseline_swap_mb = mon._current_swap_mb()
+            cur = mon._current_swap_mb()
+            self.assertEqual(mon._baseline_swap_mb, 200.0)
+            self.assertEqual(cur, 640.5)
 
 
 if __name__ == "__main__":

@@ -245,6 +245,57 @@ class TestCLI(unittest.TestCase):
             self.assertIn("Error:", err8)
             self.assertNotIn("Traceback", err8)
 
+    def test_cli_import_mobile_single_record_replace_overwrites_file(self) -> None:
+        from offload_optimiser.schema import load_jsonl_records
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_jsonl = Path(tmp) / "mobile.jsonl"
+            rc1, out1, _ = _run_cli(
+                [
+                    "import-mobile",
+                    "--output",
+                    str(out_jsonl),
+                    "--repo-id",
+                    "Qwen/Qwen3-1.7B-GGUF",
+                    "--filename",
+                    "Qwen3-1.7B-Q4_K_M.gguf",
+                    "--os-ver",
+                    "iOS 18.4",
+                    "--tool-version",
+                    "1.13.1",
+                    "--tg-tps",
+                    "18.0",
+                ]
+            )
+            self.assertEqual(rc1, 0)
+            self.assertIn("Recorded mobile run", out1)
+            self.assertEqual(len(load_jsonl_records(out_jsonl, strict=True)), 1)
+
+            rc2, out2, _ = _run_cli(
+                [
+                    "import-mobile",
+                    "--output",
+                    str(out_jsonl),
+                    "--replace",
+                    "--repo-id",
+                    "HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF",
+                    "--filename",
+                    "SmolLM2-1.7B-Instruct-Q4_K_M.gguf",
+                    "--os-ver",
+                    "iOS 18.4",
+                    "--tool-version",
+                    "1.13.1",
+                    "--tg-tps",
+                    "22.5",
+                ]
+            )
+            self.assertEqual(rc2, 0)
+            self.assertIn("Replaced", out2)
+            loaded = load_jsonl_records(out_jsonl, strict=True)
+            self.assertEqual(len(loaded), 1)
+            self.assertEqual(loaded[0].model["filename"], "SmolLM2-1.7B-Instruct-Q4_K_M.gguf")
+            self.assertAlmostEqual(loaded[0].metrics["tg_tps_mean"], 22.5, places=2)
+
 
 if __name__ == "__main__":
     unittest.main()

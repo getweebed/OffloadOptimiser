@@ -243,6 +243,111 @@ class TestAnalyzerAndSchema(unittest.TestCase):
         self.assertIn("linux-rtx5070", md)
         self.assertIn("iphone-15", md)
 
+    def test_iphone15_template_rejects_pending_and_imports_filled_strict_schema(self) -> None:
+        template_path = Path(__file__).resolve().parents[2] / "benchmarks" / "iphone15-results-template.json"
+        self.assertTrue(template_path.exists(), f"Expected template at {template_path}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_jsonl = Path(tmp) / "iphone-15-pocketpal.jsonl"
+            # Unfilled template contains status='pending' and must be rejected so placeholders never leak
+            with self.assertRaises(ValueError) as ctx:
+                import_mobile_jsonl(template_path, out_jsonl, replace=True)
+            self.assertIn("pending", str(ctx.exception).lower())
+
+            # Populate a synthetic test copy (clearly marked MOCKED) and verify strict schema v1.0 output
+            raw_tpl = json.loads(template_path.read_text(encoding="utf-8"))
+            raw_tpl["device"]["os_version"] = "iOS 18.4"
+            raw_tpl["defaults"]["tool_version"] = "1.13.1"
+            for idx, run in enumerate(raw_tpl["runs"]):
+                if idx == 0:
+                    run["status"] = "ok"
+                    run["tg_tps_samples"] = [21.0, 20.5, 20.0]
+                    run["pp_tps_samples"] = [140.0, 138.0, 136.0]
+                    run["ttft_ms_samples"] = [480.0, 490.0, 500.0]
+                    run["load_time_s"] = 1.8
+                    run["peak_rss_mb"] = 1950.0
+                    run["notes"] = "MOCKED UNIT TEST RUN"
+                elif idx == 4:
+                    run["status"] = "jetsam_kill"
+                    run["error_message"] = "Mocked iOS Jetsam kill during model load"
+                    run["peak_rss_mb"] = 4150.0
+                    run["notes"] = "MOCKED JETSAM TEST"
+                else:
+                    run["status"] = "skip"
+
+            filled_path = Path(tmp) / "filled.json"
+            filled_path.write_text(json.dumps(raw_tpl, indent=2), encoding="utf-8")
+
+            imported = import_mobile_jsonl(filled_path, out_jsonl, replace=True)
+            self.assertEqual(len(imported), 2)
+
+            # Strict schema v1.0 reload check
+            loaded = load_jsonl_records(out_jsonl, strict=True)
+            self.assertEqual(len(loaded), 2)
+            ok_rec = next(r for r in loaded if r.metrics["status"] == "ok")
+            kill_rec = next(r for r in loaded if r.metrics["status"] == "jetsam_kill")
+            self.assertEqual(ok_rec.device["id"], "iphone-15")
+            self.assertEqual(ok_rec.device["driver_or_os_ver"], "iOS 18.4")
+            self.assertEqual(ok_rec.backend["tool"], "pocketpal-ai")
+            self.assertEqual(ok_rec.backend["version"], "1.13.1")
+            self.assertEqual(ok_rec.workload["repetitions"], 3)
+            self.assertAlmostEqual(ok_rec.metrics["tg_tps_mean"], 20.5, places=2)
+            self.assertAlmostEqual(ok_rec.metrics["tg_tps_stddev"], 0.5, places=2)
+            self.assertEqual(ok_rec.config["params"]["n_gpu_layers"], 99)
+            self.assertEqual(kill_rec.metrics["exit_code"], 1)
+
+            # Re-importing with replace=True must not duplicate records
+            import_mobile_jsonl(filled_path, out_jsonl, replace=True)
+            self.assertEqual(len(load_jsonl_records(out_jsonl, strict=True)), 2)
+
+    def test_import_mobile_rejects_unfilled_placeholders_and_empty_ok_metrics(self) -> None:
+        template_path = Path(__file__).resolve().parents[2] / "benchmarks" / "iphone15-results-template.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            out_jsonl = Path(tmp) / "out.jsonl"
+
+            def _base_tpl() -> dict:
+                raw_tpl = json.loads(template_path.read_text(encoding="utf-8"))
+                for idx, run in enumerate(raw_tpl["runs"]):
+                    if idx == 0:
+                        run["status"] = "ok"
+                        run["tg_tps_samples"] = [19.5]
+                    else:
+                        run["status"] = "skip"
+                return raw_tpl
+
+            # 1. Unfilled os_version placeholder rejected
+            tpl_bad_os = _base_tpl()
+            tpl_bad_os["defaults"]["tool_version"] = "1.13.1"
+            p1 = Path(tmp) / "bad_os.json"
+            p1.write_text(json.dumps(tpl_bad_os), encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx1:
+                import_mobile_jsonl(p1, out_jsonl, replace=True)
+            self.assertIn("os_version", str(ctx1.exception))
+
+            # 2. Unfilled tool_version placeholder rejected
+            tpl_bad_tool = _base_tpl()
+            tpl_bad_tool["device"]["os_version"] = "iOS 18.4"
+            p2 = Path(tmp) / "bad_tool.json"
+            p2.write_text(json.dumps(tpl_bad_tool), encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx2:
+                import_mobile_jsonl(p2, out_jsonl, replace=True)
+            self.assertIn("tool_version", str(ctx2.exception))
+
+            # 3. status='ok' with neither tg_tps nor pp_tps rejected
+            tpl_empty_ok = _base_tpl()
+            tpl_empty_ok["device"]["os_version"] = "iOS 18.4"
+            tpl_empty_ok["defaults"]["tool_version"] = "1.13.1"
+            tpl_empty_ok["runs"][0]["tg_tps_samples"] = []
+            tpl_empty_ok["runs"][0]["pp_tps_samples"] = []
+            p3 = Path(tmp) / "empty_ok.json"
+            p3.write_text(json.dumps(tpl_empty_ok), encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx3:
+                import_mobile_jsonl(p3, out_jsonl, replace=True)
+            self.assertIn("throughput", str(ctx3.exception).lower())
+
+            # Ensure rejected runs did not create output file
+            self.assertFalse(out_jsonl.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

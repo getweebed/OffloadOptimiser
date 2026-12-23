@@ -11,6 +11,8 @@ from offload_optimiser.profiler import (
     CLI_TOOLS,
     detect_python_libs,
     format_profile_table,
+    parse_macos_pmset_batt,
+    parse_macos_swapusage,
     parse_macos_sysctl,
     parse_nvidia_smi_output,
     parse_proc_cpuinfo,
@@ -118,11 +120,15 @@ class TestHardwareProfiler(unittest.TestCase):
             "hw.logicalcpu": "8",
             "hw.memsize": str(8 * 1024 * 1024 * 1024),
             "hw.optional.arm64": "1",
-            "kern.osproductversion": "15.2",
+            "kern.osproductversion": "27.3",
+            "iogpu.wired_limit_mb": "0",
+            "vm.swapusage": "total = 2048.00M  used = 512.50M  free = 1535.50M  (encrypted)",
         }
         parsed = parse_macos_sysctl(sysctl_vals, MOCK_MACOS_VM_STAT)
         self.assertEqual(parsed["ram_total_mb"], 8192)
         self.assertGreater(parsed["ram_available_mb"], 3000)
+        self.assertEqual(parsed["swap_total_mb"], 2048)
+        self.assertEqual(parsed["swap_used_mb"], 512)
         self.assertEqual(len(parsed["gpus"]), 1)
         self.assertTrue(parsed["gpus"][0].unified_memory)
 
@@ -130,13 +136,23 @@ class TestHardwareProfiler(unittest.TestCase):
             os_override="darwin",
             macos_sysctl=sysctl_vals,
             macos_vm_stat=MOCK_MACOS_VM_STAT,
+            macos_pmset_batt="Now drawing from 'AC Power'\n -InternalBattery-0\t100%; charged; 0:00 remaining",
             run_cmd=lambda _cmd: (1, "", ""),
         )
         self.assertEqual(prof.os_name, "darwin")
+        self.assertEqual(prof.os_version, "macOS 27.3")
         self.assertTrue(prof.is_unified_memory)
         self.assertEqual(prof.ram_total_mb, 8192)
+        self.assertEqual(prof.swap_total_mb, 2048)
+        self.assertEqual(prof.swap_used_mb, 512)
+        self.assertEqual(prof.power_state, "ac")
         self.assertEqual(prof.cpu_cores_physical, 8)
-        self.assertIn("m2", prof.device_id)
+        self.assertEqual(prof.device_id, "darwin-m2")
+
+        # Verify battery power parsing & GB swap unit parsing
+        self.assertEqual(parse_macos_pmset_batt("Now drawing from 'Battery Power'"), "battery")
+        self.assertEqual(parse_macos_pmset_batt(""), "unknown")
+        self.assertEqual(parse_macos_swapusage("total = 3.00G  used = 1.50G  free = 1.50G"), (3072, 1536))
 
     def test_profile_mocked_cpu_only_fallback(self) -> None:
         prof = profile_hardware(

@@ -590,18 +590,30 @@ class AutoOptimizer:
                 )
                 self._run_or_plan(t_cmoe, probe_wl)
             if caps is None or caps.supports_moe_cache_mib:
-                free_mb = max(1024, self.hardware.vram_free_mb - self.cfg.vram_safety_margin_mb)
-                for pct in (0.25, 0.50, 0.75):
-                    cache_mb = max(256, int(free_mb * pct))
-                    t_mc = self._make_trial(
-                        "llama.cpp",
-                        "moe_cpu_gpu_cache",
-                        dict(base_params, n_gpu_layers="all", cpu_moe=True, moe_cache_mib=cache_mb),
-                        "stage2_boundary",
-                        f"cmoe-cache{cache_mb}",
-                        probe_wl,
+                if self.hardware.is_unified_memory:
+                    weights_mb = self.model.file_size_bytes / (1024.0 * 1024.0)
+                    free_mb = max(
+                        0.0,
+                        float(self.hardware.ram_available_mb)
+                        - weights_mb
+                        - self.cfg.unified_safety_margin_mb,
                     )
-                    self._run_or_plan(t_mc, probe_wl)
+                else:
+                    free_mb = float(
+                        max(1024, self.hardware.vram_free_mb - self.cfg.vram_safety_margin_mb)
+                    )
+                if free_mb >= 512:
+                    for pct in (0.25, 0.50, 0.75):
+                        cache_mb = max(256, int(free_mb * pct))
+                        t_mc = self._make_trial(
+                            "llama.cpp",
+                            "moe_cpu_gpu_cache",
+                            dict(base_params, n_gpu_layers="all", cpu_moe=True, moe_cache_mib=cache_mb),
+                            "stage2_boundary",
+                            f"cmoe-cache{cache_mb}",
+                            probe_wl,
+                        )
+                        self._run_or_plan(t_mc, probe_wl)
             if caps is not None and caps.supports_moe_cache_fit:
                 t_mcf = self._make_trial(
                     "llama.cpp",
@@ -654,22 +666,40 @@ class AutoOptimizer:
 
             # 3. `-cmoe` + `--moe-cache-mib` at 25%, 50%, 75% of remaining VRAM headroom
             if self._is_ok(rec_cmoe) and (caps is None or caps.supports_moe_cache_mib):
-                total_used_vram = rec_cmoe.metrics.get("peak_vram_mb") if rec_cmoe else None
-                proc_used_vram = rec_cmoe.metrics.get("peak_vram_process_mb") if rec_cmoe else None
-                if total_used_vram is not None:
+                if self.hardware.is_unified_memory:
+                    # On Apple Silicon unified memory, CPU-offloaded experts already reside in
+                    # the same physical RAM pool; account for peak RSS (or model file size if
+                    # RSS monitoring returned None) + unified OS safety margin so
+                    # `--moe-cache-mib` never over-allocates an 8 GB unified-memory Mac.
+                    peak_rss = rec_cmoe.metrics.get("peak_rss_mb") if rec_cmoe else None
+                    used_unified = (
+                        float(peak_rss)
+                        if peak_rss is not None
+                        else self.model.file_size_bytes / (1024.0 * 1024.0)
+                    )
                     rem_vram = max(
                         0.0,
-                        float(self.hardware.vram_total_mb)
-                        - float(total_used_vram)
-                        - self.cfg.vram_safety_margin_mb,
+                        float(self.hardware.ram_available_mb)
+                        - used_unified
+                        - self.cfg.unified_safety_margin_mb,
                     )
                 else:
-                    rem_vram = max(
-                        0.0,
-                        float(self.hardware.vram_free_mb)
-                        - float(proc_used_vram or 0.0)
-                        - self.cfg.vram_safety_margin_mb,
-                    )
+                    total_used_vram = rec_cmoe.metrics.get("peak_vram_mb") if rec_cmoe else None
+                    proc_used_vram = rec_cmoe.metrics.get("peak_vram_process_mb") if rec_cmoe else None
+                    if total_used_vram is not None:
+                        rem_vram = max(
+                            0.0,
+                            float(self.hardware.vram_total_mb)
+                            - float(total_used_vram)
+                            - self.cfg.vram_safety_margin_mb,
+                        )
+                    else:
+                        rem_vram = max(
+                            0.0,
+                            float(self.hardware.vram_free_mb)
+                            - float(proc_used_vram or 0.0)
+                            - self.cfg.vram_safety_margin_mb,
+                        )
                 if rem_vram >= 512:
                     for pct in (0.25, 0.50, 0.75):
                         cache_mb = int(rem_vram * pct)
