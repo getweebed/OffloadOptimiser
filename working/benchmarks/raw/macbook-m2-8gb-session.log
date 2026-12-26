@@ -1,0 +1,18 @@
+[2026-12-24T15:57:17Z] session-start | power: Now drawing from 'Battery Power' -InternalBattery-0 (id=22610019) 23%; discharging; 1:51 remaining present: true
+[2026-12-24T15:57:17Z] before-qwen3-1.7b | power: Now drawing from 'Battery Power' -InternalBattery-0 (id=22610019) 23%; discharging; 1:51 remaining present: true
+[2026-12-24T16:08:09Z] after-qwen3-1.7b | power: Now drawing from 'Battery Power' -InternalBattery-0 (id=22610019) 20%; discharging; 1:09 remaining present: true
+[2026-12-24T16:08:34Z] before-qwen3-4b | power: Now drawing from 'Battery Power' -InternalBattery-0 (id=22610019) 20%; discharging; 1:13 remaining present: true
+[2026-12-24T16:28:55Z] after-qwen3-4b | power: Now drawing from 'AC Power' -InternalBattery-0 (id=22610019) 29%; charging; 2:33 remaining present: true
+[2026-12-24T16:29:20Z] before-qwen3-8b | power: Now drawing from 'AC Power' -InternalBattery-0 (id=22610019) 29%; charging; 2:25 remaining present: true
+[2026-12-26T09:22:34Z] session-start | power: Now drawing from 'Battery Power'
+[2026-12-26T09:22:34Z] before-qwen3-8b | power: Now drawing from 'Battery Power'
+[2026-12-26T09:27:05Z] after-qwen3-8b | power: Now drawing from 'Battery Power'
+[2026-12-26T09:27:30Z] before-olmoe-1b-7b | power: Now drawing from 'Battery Power'
+[2026-12-26T09:29:16Z] after-olmoe-1b-7b | power: Now drawing from 'Battery Power'
+[2026-12-26T09:29:16Z] session-end | power: Now drawing from 'Battery Power'
+[2026-12-26T09:30:05Z] session-start | power: Now drawing from 'Battery Power' -InternalBattery-0 (id=22610019) 73%; discharging; 5:39 remaining present: true
+[2026-12-26T09:30:05Z] before-qwen3-8b | power: Now drawing from 'Battery Power' -InternalBattery-0 (id=22610019) 73%; discharging; 5:39 remaining present: true
+[2026-12-26T18:45:42Z] session-start | power: Now drawing from 'AC Power' -InternalBattery-0 (id=22610019) 32%; charging; 2:25 remaining present: true
+[2026-12-26T18:45:43Z] before-olmoe-1b-7b | power: Now drawing from 'AC Power' -InternalBattery-0 (id=22610019) 32%; charging; 2:25 remaining present: true
+[2026-12-26T19:05:25Z] after-olmoe-1b-7b | power: Now drawing from 'AC Power' -InternalBattery-0 (id=22610019) 48%; charging; 2:13 remaining present: true
+[2026-12-26T19:05:25Z] session-end | power: Now drawing from 'AC Power' -InternalBattery-0 (id=22610019) 48%; charging; 2:13 remaining present: true

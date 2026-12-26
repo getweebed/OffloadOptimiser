@@ -36,3 +36,6 @@ One line per update: `date time · agent · what`. Add lines only. Never edit or
 2026-12-23 23:49 · oo-builder · done: 008-phase4-macbook-iphone-kit (Fix Round 1)
 2026-12-23 23:50 · oo-checker · start: 010-review-macbook-iphone-kit-r2
 2026-12-23 23:52 · oo-checker · done: 010-review-macbook-iphone-kit-r2 (PASS)
+2026-12-25 01:25 · oo-lead · paused: Phase 4b MacBook Air M2 (8GB) run — 1.7B (20/20) & 4B (20/20) done, 8B partial (13), OLMoE pending; all 4 GGUFs cached locally
+2026-12-26 19:40 · oo-lead · paused: Phase 4b MacBook Air M2 (8GB) — 3/4 done: 1.7B (20), 4B (20), 8B (22, -ngl 2 -ub 128 hit 2.013 tok/s = 10x auto-fit!); only olmoe-1b-7b left
+2026-12-27 03:06 · oo-lead · done: Phase 4b MacBook Air M2 (8GB) complete & verified — 86 trials across 4 models (1.7B 24.15 t/s, 4B 12.49 t/s, 8B 2.01 t/s [10.1x], OLMoE 30.46 t/s [6.1x])

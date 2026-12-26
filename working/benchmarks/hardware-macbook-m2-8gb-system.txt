@@ -1,0 +1,46 @@
+=== Captured UTC: 2026-12-26T18:45:42Z ===
+
+--- sw_vers ---
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+
+--- uname -a ---
+Darwin MacBook-Air-2.local 27.3.0 Darwin Kernel Version 27.3.0: Sat Nov 14 16:59:08 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T8112 arm64
+
+--- system_profiler SPHardwareDataType ---
+Hardware:
+
+    Hardware Overview:
+
+      Model Name: MacBook Air
+      Model Identifier: Mac14,15
+      Model Number: MQKX3ZP/A
+      Chip: Apple M2
+      Total Number of Cores: 8 (4 Performance and 4 Efficiency)
+      Memory: 8 GB
+      System Firmware Version: 20457.61.4
+      OS Loader Version: 20457.61.4
+      Serial Number (system): [REDACTED]
+      Hardware UUID: [REDACTED]
+      Provisioning UDID: [REDACTED]
+      Activation Lock Status: Disabled
+
+
+--- sysctl (Apple Silicon & memory) ---
+machdep.cpu.brand_string: Apple M2
+hw.physicalcpu: 8
+hw.logicalcpu: 8
+hw.perflevel0.physicalcpu: 4
+hw.perflevel1.physicalcpu: 4
+hw.memsize: 8589934592
+iogpu.wired_limit_mb: 0
+vm.swapusage: total = 4096.00M  used = 2521.31M  free = 1574.69M  (encrypted)
+
+--- pmset -g batt ---
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=22610019)	32%; charging; 2:25 remaining present: true
+
+--- llama.cpp version ---
+version: 1.2.0 (build 13368, commit 7b923e60a)
+built with AppleClang 21.0.0.21000401 for Darwin arm64

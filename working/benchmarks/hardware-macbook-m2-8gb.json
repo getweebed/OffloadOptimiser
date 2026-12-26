@@ -1,0 +1,109 @@
+{
+  "device_id": "macbook-m2-8gb",
+  "os_name": "darwin",
+  "os_version": "macOS 27.3",
+  "arch": "arm64",
+  "cpu_model": "Apple M2",
+  "cpu_cores_physical": 8,
+  "cpu_threads": 8,
+  "ram_total_mb": 8192,
+  "ram_available_mb": 2558,
+  "swap_total_mb": 4096,
+  "swap_used_mb": 2521,
+  "disk_free_gb": 219.08,
+  "power_state": "ac",
+  "gpus": [
+    {
+      "name": "Apple M2 (Unified Metal GPU)",
+      "vendor": "apple",
+      "vram_total_mb": 8192,
+      "vram_free_mb": 2558,
+      "vram_used_mb": 5634,
+      "driver_version": "27.3",
+      "unified_memory": true,
+      "index": 0
+    }
+  ],
+  "tools": {
+    "llama-completion": {
+      "available": true,
+      "path": "/opt/homebrew/bin/llama-completion",
+      "version": "version: 1.2.0 (build 13368, commit 7b923e60a)",
+      "detail": null
+    },
+    "llama-cli": {
+      "available": true,
+      "path": "/opt/homebrew/bin/llama-cli",
+      "version": "version: 1.2.0 (build 13368, commit 7b923e60a)",
+      "detail": null
+    },
+    "llama-bench": {
+      "available": true,
+      "path": "/opt/homebrew/bin/llama-bench",
+      "version": "version: 1.2.0 (build 13368, commit 7b923e60a)",
+      "detail": null
+    },
+    "llama-server": {
+      "available": true,
+      "path": "/opt/homebrew/bin/llama-server",
+      "version": "version: 1.2.0 (build 13368, commit 7b923e60a)",
+      "detail": null
+    },
+    "nvidia-smi": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    }
+  },
+  "python_libs": {
+    "torch": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    },
+    "transformers": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    },
+    "accelerate": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    },
+    "bitsandbytes": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    },
+    "psutil": {
+      "available": true,
+      "path": "<repo>/working/benchmarks/.venv/lib/python3.12/site-packages/psutil/__init__.py",
+      "version": "7.2.2",
+      "detail": null
+    },
+    "airllm": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    },
+    "mlx_lm": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    },
+    "pynvml": {
+      "available": false,
+      "path": null,
+      "version": null,
+      "detail": null
+    }
+  }
+}
