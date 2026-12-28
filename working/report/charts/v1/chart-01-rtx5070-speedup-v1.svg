@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="620" viewBox="0 0 1040 620">
+  <rect x="0" y="0" width="1040" height="620" fill="#FFFFFF" />
+  <rect x="0.00" y="0.00" width="1040.00" height="5.00" fill="#0072B2" />
+  <text x="32.00" y="36.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="19.0" fill="#0F172A" text-anchor="start" font-weight="bold">Linux PC (RTX 5070 12 GB + 32 GB RAM): Baseline vs. OffloadOptimiser Best Decode</text>
+  <text x="32.00" y="57.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12.0" fill="#475569" text-anchor="start">Real verified runs across 5 models (137 total trials; llama.cpp b13368 &amp; PyTorch 2.11 / transformers 5.27)</text>
+  <line x1="32.00" y1="68.00" x2="1008.00" y2="68.00" stroke="#E2E8F0" stroke-width="1.20" />
+  <line x1="32.00" y1="578.00" x2="1008.00" y2="578.00" stroke="#E2E8F0" stroke-width="1.00" />
+  <text x="32.00" y="592.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#64748B" text-anchor="start">Source: working/benchmarks/raw/linux-rtx5070-*.jsonl (Ryzen 7 7800X3D, RTX 5070 12,227 MiB VRAM, 32 GB DDR5, ctx=4096, 3-rep 512/128 verification).</text>
+  <text x="32.00" y="606.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#64748B" text-anchor="start">†Baseline ran as Stage-1 1-rep 128/32 probe (Qwen3-30B-A3B auto-fit; Qwen3-8B-HF accelerate GPU+CPU). Qwen3-30B-A3B MoE (76.04 tok/s) is 13.7× faster than Dense 32B (5.54 tok/s).</text>
+  <rect x="32.00" y="80.00" width="15.00" height="11.00" fill="#94A3B8" rx="2.00" />
+  <text x="53.00" y="89.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="start">Baseline (auto-fit / accelerate)</text>
+  <rect x="256.00" y="80.00" width="15.00" height="11.00" fill="#0072B2" rx="2.00" />
+  <text x="277.00" y="89.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="start">Optimized (Dense, fits)</text>
+  <rect x="438.00" y="80.00" width="15.00" height="11.00" fill="#009E73" rx="2.00" />
+  <text x="459.00" y="89.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="start">Optimized (MoE)</text>
+  <rect x="584.00" y="80.00" width="15.00" height="11.00" fill="#9333EA" rx="2.00" />
+  <text x="605.00" y="89.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="start">Optimized (PyTorch/HF)</text>
+  <rect x="766.00" y="80.00" width="15.00" height="11.00" fill="#D55E00" rx="2.00" />
+  <text x="787.00" y="89.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="start">Optimized (Oversized Dense)</text>
+  <rect x="248.00" y="112.00" width="556.00" height="408.00" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.00" rx="6.00" />
+  <line x1="248.00" y1="112.00" x2="248.00" y2="520.00" stroke="#E2E8F0" stroke-width="1.00" />
+  <text x="248.00" y="538.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">0</text>
+  <line x1="336.96" y1="112.00" x2="336.96" y2="520.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="336.96" y="538.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">20</text>
+  <line x1="425.92" y1="112.00" x2="425.92" y2="520.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="425.92" y="538.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">40</text>
+  <line x1="514.88" y1="112.00" x2="514.88" y2="520.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="514.88" y="538.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">60</text>
+  <line x1="603.84" y1="112.00" x2="603.84" y2="520.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="603.84" y="538.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">80</text>
+  <line x1="692.80" y1="112.00" x2="692.80" y2="520.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="692.80" y="538.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">100</text>
+  <line x1="781.76" y1="112.00" x2="781.76" y2="520.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="781.76" y="538.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">120</text>
+  <text x="526.00" y="558.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#0F172A" text-anchor="middle" font-weight="bold">Decode Throughput (tokens / second, higher is better)</text>
+  <text x="822.00" y="106.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.8" fill="#475569" text-anchor="start" font-weight="bold">Winning Strategy &amp; Speedup</text>
+  <text x="234.00" y="147.80" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-8B (GGUF)</text>
+  <text x="234.00" y="163.80" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.4" fill="#64748B" text-anchor="end">Dense 8.2B · Q4_K_M · 4.68 GiB · fits VRAM</text>
+  <rect x="248.00" y="129.80" width="473.67" height="21.00" fill="#0072B2" rx="3.00" />
+  <text x="713.67" y="144.60" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#FFFFFF" text-anchor="end" font-weight="bold">106.49 tok/s</text>
+  <rect x="248.00" y="154.80" width="469.66" height="21.00" fill="#94A3B8" rx="3.00" />
+  <text x="709.66" y="169.30" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#FFFFFF" text-anchor="end" font-weight="bold">105.59 tok/s (llama.cpp auto-fit)</text>
+  <rect x="822.00" y="134.30" width="92.23" height="19.00" fill="#DBEAFE" rx="9.50" />
+  <text x="868.12" y="147.37" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.2" fill="#0072B2" text-anchor="middle" font-weight="bold">1.01× vs base</text>
+  <text x="822.00" y="165.80" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9.8" fill="#0F172A" text-anchor="start">auto-fit -lm mlock -ub 128</text>
+  <text x="822.00" y="178.80" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.2" fill="#64748B" text-anchor="start">Peak VRAM: 6,498 MiB</text>
+  <line x1="248.00" y1="193.60" x2="804.00" y2="193.60" stroke="#E2E8F0" stroke-width="0.90" />
+  <text x="234.00" y="229.40" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-30B-A3B (MoE)</text>
+  <text x="234.00" y="245.40" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.4" fill="#64748B" text-anchor="end">MoE 30.5B / 3.3B active · Q4_K_M · 17.28 GiB</text>
+  <rect x="248.00" y="211.40" width="338.23" height="21.00" fill="#009E73" rx="3.00" />
+  <text x="593.23" y="226.20" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#009E73" text-anchor="start" font-weight="bold">76.04 tok/s</text>
+  <rect x="248.00" y="236.40" width="305.71" height="21.00" fill="#94A3B8" rx="3.00" />
+  <text x="560.71" y="250.90" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="start">68.73 tok/s (llama.cpp auto-fit†)</text>
+  <rect x="822.00" y="215.90" width="92.23" height="19.00" fill="#D1FAE5" rx="9.50" />
+  <text x="868.12" y="228.97" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.2" fill="#009E73" text-anchor="middle" font-weight="bold">1.11× vs base</text>
+  <text x="822.00" y="247.40" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9.8" fill="#0F172A" text-anchor="start">-ngl all -ncmoe 22 KV q4_0</text>
+  <text x="822.00" y="260.40" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.2" fill="#64748B" text-anchor="start">Peak VRAM: 11,672 MiB</text>
+  <line x1="248.00" y1="275.20" x2="804.00" y2="275.20" stroke="#E2E8F0" stroke-width="0.90" />
+  <text x="234.00" y="311.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-14B (GGUF)</text>
+  <text x="234.00" y="327.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.4" fill="#64748B" text-anchor="end">Dense 14.8B · Q4_K_M · 8.38 GiB · fits VRAM</text>
+  <rect x="248.00" y="293.00" width="296.62" height="21.00" fill="#0072B2" rx="3.00" />
+  <text x="551.62" y="307.80" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#0072B2" text-anchor="start" font-weight="bold">66.69 tok/s</text>
+  <rect x="248.00" y="318.00" width="275.67" height="21.00" fill="#94A3B8" rx="3.00" />
+  <text x="530.67" y="332.50" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="start">61.98 tok/s (llama.cpp auto-fit)</text>
+  <rect x="822.00" y="297.50" width="92.23" height="19.00" fill="#DBEAFE" rx="9.50" />
+  <text x="868.12" y="310.57" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.2" fill="#0072B2" text-anchor="middle" font-weight="bold">1.08× vs base</text>
+  <text x="822.00" y="329.00" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9.8" fill="#0F172A" text-anchor="start">auto-fit -lm mlock</text>
+  <text x="822.00" y="342.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.2" fill="#64748B" text-anchor="start">Peak VRAM: 10,529 MiB</text>
+  <line x1="248.00" y1="356.80" x2="804.00" y2="356.80" stroke="#E2E8F0" stroke-width="0.90" />
+  <text x="234.00" y="392.60" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-8B (PyTorch/HF)</text>
+  <text x="234.00" y="408.60" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.4" fill="#64748B" text-anchor="end">Dense 8.2B · BF16 15.26 GiB → 4-bit NF4</text>
+  <rect x="248.00" y="374.60" width="184.64" height="21.00" fill="#9333EA" rx="3.00" />
+  <text x="439.64" y="389.40" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#9333EA" text-anchor="start" font-weight="bold">41.51 tok/s</text>
+  <rect x="248.00" y="399.60" width="9.07" height="21.00" fill="#94A3B8" rx="3.00" />
+  <text x="264.07" y="414.10" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="start">2.04 tok/s (accelerate GPU+CPU†)</text>
+  <rect x="822.00" y="379.10" width="92.23" height="19.00" fill="#F3E8FF" rx="9.50" />
+  <text x="868.12" y="392.17" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.2" fill="#9333EA" text-anchor="middle" font-weight="bold">20.3× vs base</text>
+  <text x="822.00" y="410.60" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9.8" fill="#0F172A" text-anchor="start">bnb 4-bit NF4 (BF16)</text>
+  <text x="822.00" y="423.60" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.2" fill="#64748B" text-anchor="start">Peak VRAM: 7,735 MiB</text>
+  <line x1="248.00" y1="438.40" x2="804.00" y2="438.40" stroke="#E2E8F0" stroke-width="0.90" />
+  <text x="234.00" y="474.20" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-32B (Dense)</text>
+  <text x="234.00" y="490.20" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.4" fill="#64748B" text-anchor="end">Dense 32.8B · Q4_K_M · 18.40 GiB · &gt;12 GB</text>
+  <rect x="248.00" y="456.20" width="24.66" height="21.00" fill="#D55E00" rx="3.00" />
+  <text x="279.66" y="471.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#D55E00" text-anchor="start" font-weight="bold">5.54 tok/s</text>
+  <rect x="248.00" y="481.20" width="22.61" height="21.00" fill="#94A3B8" rx="3.00" />
+  <text x="277.61" y="495.70" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="start">5.08 tok/s (llama.cpp auto-fit)</text>
+  <rect x="822.00" y="460.70" width="92.23" height="19.00" fill="#D1FAE5" rx="9.50" />
+  <text x="868.12" y="473.77" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.2" fill="#009E73" text-anchor="middle" font-weight="bold">1.09× vs base</text>
+  <text x="822.00" y="492.20" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9.8" fill="#0F172A" text-anchor="start">-ngl 34 KV q4_0 -t 4</text>
+  <text x="822.00" y="505.20" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.2" fill="#64748B" text-anchor="start">Peak VRAM: 11,619 MiB</text>
+</svg>

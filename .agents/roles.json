@@ -8,6 +8,7 @@
   "roles": {
     "lead": [
       "AGENTS.md",
+      "README.md",
       ".gitignore",
       ".agents/*",
       "agy-kit/*",

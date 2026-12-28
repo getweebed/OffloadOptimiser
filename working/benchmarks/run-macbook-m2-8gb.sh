@@ -246,7 +246,7 @@ else
     uname -a 2>&1 || true
     echo ""
     echo "--- system_profiler SPHardwareDataType ---"
-    system_profiler SPHardwareDataType 2>&1 || true
+    system_profiler SPHardwareDataType 2>&1 | sed -E 's/(Serial Number \(system\)|Hardware UUID|Provisioning UDID): .*/\1: [REDACTED]/' || true
     echo ""
     echo "--- sysctl (Apple Silicon & memory) ---"
     for k in machdep.cpu.brand_string hw.physicalcpu hw.logicalcpu hw.perflevel0.physicalcpu hw.perflevel1.physicalcpu hw.memsize iogpu.wired_limit_mb vm.swapusage; do

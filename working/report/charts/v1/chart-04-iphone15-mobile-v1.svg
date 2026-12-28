@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="610" viewBox="0 0 1080 610">
+  <rect x="0" y="0" width="1080" height="610" fill="#FFFFFF" />
+  <rect x="0.00" y="0.00" width="1080.00" height="5.00" fill="#0072B2" />
+  <text x="32.00" y="36.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="19.0" fill="#0F172A" text-anchor="start" font-weight="bold">iPhone 15 (6 GB RAM, Apple A16 Bionic): PocketPal AI Decode &amp; Cold-vs-Warm TTFT</text>
+  <text x="32.00" y="57.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12.0" fill="#475569" text-anchor="start">Real mobile runs (iOS 27.3.1, PocketPal AI v1.25.1, Q4_K_M, battery) — Metal GPU delivers 1.43× speedup over CPU-only</text>
+  <line x1="32.00" y1="68.00" x2="1048.00" y2="68.00" stroke="#E2E8F0" stroke-width="1.20" />
+  <line x1="32.00" y1="568.00" x2="1048.00" y2="568.00" stroke="#E2E8F0" stroke-width="1.00" />
+  <text x="32.00" y="582.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#64748B" text-anchor="start">Source: working/benchmarks/raw/iphone-15-pocketpal.jsonl (6 ok runs, n_prompt=64, n_gen=128). Error bars on Qwen3-1.7B show ±1 SD across n=3 reps.</text>
+  <text x="32.00" y="596.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#64748B" text-anchor="start">†Single-repetition runs (repetitions=1) on SmolLM2-1.7B (file_size_bytes=0 in metadata) and Qwen3-4B (survived 6 GB iOS Jetsam ceiling). Right panel separates Rep-1 cold TTFT from cached mean TTFT.</text>
+  <rect x="205.00" y="122.00" width="427.00" height="388.00" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.00" rx="6.00" />
+  <text x="32.00" y="98.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.8" fill="#0F172A" text-anchor="start" font-weight="bold">A. Decode Throughput (tok/s) Across All 6 Mobile Configs</text>
+  <line x1="205.00" y1="122.00" x2="205.00" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" />
+  <text x="205.00" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="middle">0</text>
+  <line x1="297.83" y1="122.00" x2="297.83" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="297.83" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="middle">10</text>
+  <line x1="390.65" y1="122.00" x2="390.65" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="390.65" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="middle">20</text>
+  <line x1="483.48" y1="122.00" x2="483.48" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="483.48" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="middle">30</text>
+  <line x1="576.30" y1="122.00" x2="576.30" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="576.30" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.0" fill="#475569" text-anchor="middle">40</text>
+  <text x="418.50" y="546.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#0F172A" text-anchor="middle" font-weight="bold">Decode Throughput (tokens / second)</text>
+  <text x="195.00" y="151.33" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-1.7B</text>
+  <text x="195.00" y="165.33" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#64748B" text-anchor="end">CPU-only (ngl=0, f16 KV)</text>
+  <rect x="205.00" y="140.33" width="227.02" height="28.00" fill="#94A3B8" rx="3.50" />
+  <line x1="419.27" y1="154.33" x2="444.78" y2="154.33" stroke="#0F172A" stroke-width="1.60" />
+  <line x1="419.27" y1="149.83" x2="419.27" y2="158.83" stroke="#0F172A" stroke-width="1.60" />
+  <line x1="444.78" y1="149.83" x2="444.78" y2="158.83" stroke="#0F172A" stroke-width="1.60" />
+  <text x="451.78" y="158.33" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.3" fill="#0F172A" text-anchor="start" font-weight="bold">24.46 ± 1.37</text>
+  <line x1="205.00" y1="186.67" x2="632.00" y2="186.67" stroke="#E2E8F0" stroke-width="0.80" />
+  <text x="195.00" y="216.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-1.7B</text>
+  <text x="195.00" y="230.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#64748B" text-anchor="end">Metal GPU (f16 KV, ctx 2048)</text>
+  <rect x="205.00" y="205.00" width="324.12" height="28.00" fill="#0072B2" rx="3.50" />
+  <line x1="517.68" y1="219.00" x2="540.57" y2="219.00" stroke="#0F172A" stroke-width="1.60" />
+  <line x1="517.68" y1="214.50" x2="517.68" y2="223.50" stroke="#0F172A" stroke-width="1.60" />
+  <line x1="540.57" y1="214.50" x2="540.57" y2="223.50" stroke="#0F172A" stroke-width="1.60" />
+  <text x="547.57" y="223.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.3" fill="#0F172A" text-anchor="start" font-weight="bold">34.92 ± 1.23</text>
+  <line x1="205.00" y1="251.33" x2="632.00" y2="251.33" stroke="#E2E8F0" stroke-width="0.80" />
+  <text x="195.00" y="280.67" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-1.7B</text>
+  <text x="195.00" y="294.67" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#64748B" text-anchor="end">Metal GPU (q8_0 KV, ctx 2048)</text>
+  <rect x="205.00" y="269.67" width="325.75" height="28.00" fill="#009E73" rx="3.50" />
+  <line x1="517.46" y1="283.67" x2="544.05" y2="283.67" stroke="#0F172A" stroke-width="1.60" />
+  <line x1="517.46" y1="279.17" x2="517.46" y2="288.17" stroke="#0F172A" stroke-width="1.60" />
+  <line x1="544.05" y1="279.17" x2="544.05" y2="288.17" stroke="#0F172A" stroke-width="1.60" />
+  <text x="551.05" y="287.67" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.3" fill="#0F172A" text-anchor="start" font-weight="bold">35.09 ± 1.43</text>
+  <line x1="32.00" y1="316.00" x2="632.00" y2="316.00" stroke="#CBD5E1" stroke-width="1.00" stroke-dasharray="4,3" />
+  <text x="195.00" y="345.33" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#0F172A" text-anchor="end" font-weight="bold">SmolLM2-1.7B†</text>
+  <text x="195.00" y="359.33" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#64748B" text-anchor="end">Metal GPU (f16 KV, ctx 2048)</text>
+  <rect x="205.00" y="334.33" width="317.47" height="28.00" fill="#E69F00" rx="3.50" />
+  <text x="530.47" y="352.33" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.3" fill="#0F172A" text-anchor="start" font-weight="bold">34.20 (n=1)</text>
+  <line x1="32.00" y1="380.67" x2="632.00" y2="380.67" stroke="#CBD5E1" stroke-width="1.00" stroke-dasharray="4,3" />
+  <text x="195.00" y="410.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-4B†</text>
+  <text x="195.00" y="424.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#64748B" text-anchor="end">Metal GPU (f16 KV, ctx 2048)</text>
+  <rect x="205.00" y="399.00" width="134.13" height="28.00" fill="#9333EA" rx="3.50" />
+  <text x="347.13" y="417.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.3" fill="#0F172A" text-anchor="start" font-weight="bold">14.45 (n=1)</text>
+  <line x1="205.00" y1="445.33" x2="632.00" y2="445.33" stroke="#E2E8F0" stroke-width="0.80" />
+  <text x="195.00" y="474.67" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.2" fill="#0F172A" text-anchor="end" font-weight="bold">Qwen3-4B†</text>
+  <text x="195.00" y="488.67" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.0" fill="#64748B" text-anchor="end">Metal GPU (q4_0 KV, ctx 1024)</text>
+  <rect x="205.00" y="463.67" width="139.15" height="28.00" fill="#D55E00" rx="3.50" />
+  <text x="352.15" y="481.67" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.3" fill="#0F172A" text-anchor="start" font-weight="bold">14.99 (n=1)</text>
+  <rect x="682.00" y="122.00" width="366.00" height="388.00" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.00" rx="6.00" />
+  <text x="682.00" y="98.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.8" fill="#0F172A" text-anchor="start" font-weight="bold">B. Cold Rep-1 TTFT vs. Mean TTFT (ms)</text>
+  <rect x="682.00" y="107.00" width="12.00" height="9.00" fill="#D55E00" rx="2.00" />
+  <text x="699.00" y="115.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.6" fill="#0F172A" text-anchor="start" font-weight="bold">Cold Rep-1 TTFT</text>
+  <rect x="820.00" y="107.00" width="12.00" height="9.00" fill="#0072B2" rx="2.00" />
+  <text x="837.00" y="115.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.6" fill="#475569" text-anchor="start">3-Rep Mean (KV-cached)</text>
+  <line x1="692.00" y1="122.00" x2="692.00" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" />
+  <text x="692.00" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569" text-anchor="middle">0</text>
+  <line x1="778.58" y1="122.00" x2="778.58" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="778.58" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569" text-anchor="middle">400</text>
+  <line x1="865.16" y1="122.00" x2="865.16" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="865.16" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569" text-anchor="middle">800</text>
+  <line x1="951.75" y1="122.00" x2="951.75" y2="510.00" stroke="#E2E8F0" stroke-width="1.00" stroke-dasharray="3,3" />
+  <text x="951.75" y="527.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569" text-anchor="middle">1200</text>
+  <text x="865.00" y="546.00" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10.8" fill="#0F172A" text-anchor="middle" font-weight="bold">Time to First Token — TTFT (ms, lower is better)</text>
+  <rect x="692.00" y="139.33" width="244.81" height="13.00" fill="#D55E00" rx="2.50" />
+  <text x="941.81" y="149.83" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.1" fill="#D55E00" text-anchor="start" font-weight="bold">1131 ms (cold)</text>
+  <rect x="692.00" y="155.33" width="90.91" height="13.00" fill="#0072B2" rx="2.50" />
+  <text x="787.91" y="165.83" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.1" fill="#0072B2" text-anchor="start">420 ms (mean)</text>
+  <line x1="682.00" y1="186.67" x2="1048.00" y2="186.67" stroke="#E2E8F0" stroke-width="0.80" />
+  <rect x="692.00" y="204.00" width="101.52" height="13.00" fill="#D55E00" rx="2.50" />
+  <text x="798.52" y="214.50" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.1" fill="#D55E00" text-anchor="start" font-weight="bold">469 ms (cold)</text>
+  <rect x="692.00" y="220.00" width="60.17" height="13.00" fill="#0072B2" rx="2.50" />
+  <text x="757.17" y="230.50" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.1" fill="#0072B2" text-anchor="start">278 ms (mean)</text>
+  <line x1="682.00" y1="251.33" x2="1048.00" y2="251.33" stroke="#E2E8F0" stroke-width="0.80" />
+  <rect x="692.00" y="268.67" width="68.18" height="13.00" fill="#D55E00" rx="2.50" />
+  <text x="765.18" y="279.17" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.1" fill="#D55E00" text-anchor="start" font-weight="bold">315 ms (cold)</text>
+  <rect x="692.00" y="284.67" width="30.09" height="13.00" fill="#0072B2" rx="2.50" />
+  <text x="727.09" y="295.17" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.1" fill="#0072B2" text-anchor="start">139 ms (mean)</text>
+  <line x1="682.00" y1="316.00" x2="1048.00" y2="316.00" stroke="#CBD5E1" stroke-width="1.00" stroke-dasharray="4,3" />
+  <rect x="692.00" y="340.33" width="67.10" height="16.00" fill="#D55E00" rx="2.50" />
+  <text x="764.10" y="351.83" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.3" fill="#0F172A" text-anchor="start" font-weight="bold">310 ms (n=1)</text>
+  <line x1="682.00" y1="380.67" x2="1048.00" y2="380.67" stroke="#CBD5E1" stroke-width="1.00" stroke-dasharray="4,3" />
+  <rect x="692.00" y="405.00" width="146.97" height="16.00" fill="#D55E00" rx="2.50" />
+  <text x="843.97" y="416.50" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.3" fill="#0F172A" text-anchor="start" font-weight="bold">679 ms (n=1)</text>
+  <line x1="682.00" y1="445.33" x2="1048.00" y2="445.33" stroke="#E2E8F0" stroke-width="0.80" />
+  <rect x="692.00" y="469.67" width="148.27" height="16.00" fill="#D55E00" rx="2.50" />
+  <text x="845.27" y="481.17" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="9.3" fill="#0F172A" text-anchor="start" font-weight="bold">685 ms (n=1)</text>
+</svg>
